@@ -31,9 +31,9 @@ export function check(form) {
   if (form.get('form-name') !== 'trek-enquiry') return { wrong: 'form' };
   if (clean(form.get('website'))) return { bot: true };
 
-  const name = line(form.get('name')), email = line(form.get('email')), asked = line(form.get('trek')), dates = line(form.get('dates')), message = clean(form.get('message'));
+  const name = line(line(form.get('name')).replace(/[<>]/g, '')), email = line(form.get('email')), asked = line(form.get('trek')), dates = line(form.get('dates')), message = clean(form.get('message'));
   let group = line(form.get('group'));
-  if (name.length < 2 || name.length > 100 || /https?:|www\.|[<>]/i.test(name)) return { wrong: 'name' };
+  if (name.length < 2 || name.length > 100 || /https?:|www\./i.test(name)) return { wrong: 'name' };
   if (email.length > 254 || !/^[^\s@<>"(),:;\\[\]]{1,64}@[\p{L}\p{N}](?:[\p{L}\p{N}.-]*[\p{L}\p{N}])?\.[\p{L}][\p{L}\p{N}-]*[\p{L}\p{N}]$/iu.test(email) || email.includes('..')) return { wrong: 'email' };
   const trek = Object.hasOwn(TREKS, asked) ? TREKS[asked] : NAMES.has(asked) ? asked : '';
   if (!trek) return { wrong: 'trek' };

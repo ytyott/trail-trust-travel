@@ -96,6 +96,9 @@ cal.addEventListener('keydown', e => {
 /* ---- step 3 ---- */
 const form = $('#bk-form'), fields = ['name', 'email', 'phone', 'country', 'walked', 'note', 'flex'];
 for (const f of fields) { const el = $('#bk-' + f); const first = el.value; el.value = B[f] || first; if (!el.value) el.value = first; B[f] = el.value; el.addEventListener('input', () => { B[f] = el.value; if (el.getAttribute('aria-invalid') === 'true') fault(f, ''); save() }) }
+/* after a reload the browser may fill the fields in again by itself, without telling the page */
+const pull = () => fields.forEach(f => { B[f] = $('#bk-' + f).value });
+addEventListener('pageshow', () => { if (!done) { pull(); paint() } });
 const size = $('#bk-group'); size.value = B.group;
 const setSize = n => { B.group = Math.max(1, Math.min(20, Math.round(n) || 1)); size.value = B.group; fault('group', ''); save(); paint() };
 size.addEventListener('change', () => setSize(+size.value)); $('#bk-less').onclick = () => setSize(B.group - 1); $('#bk-more').onclick = () => setSize(B.group + 1);
@@ -150,7 +153,7 @@ function show(n, push = true) {
 function next() {
   if (step === 0 && !trek()) { fault('trek', 'Pick a trek to go on.'); $('#bk-trek-err').scrollIntoView({ block: 'center' }); return }
   if (step === 1 && !B.start) { fault('start', 'Pick a start date to go on.'); $('#bk-start-err').scrollIntoView({ block: 'center' }); return }
-  if (step === 2) { ['name', 'email', 'group'].forEach(f => fault(f, '')); const f = faults(); f.forEach(x => fault(...x)); if (f.length) { $('#bk-' + f[0][0]).focus(); return } }
+  if (step === 2) { pull(); ['name', 'email', 'group'].forEach(f => fault(f, '')); const f = faults(); f.forEach(x => fault(...x)); if (f.length) { $('#bk-' + f[0][0]).focus(); return } }
   step === 3 ? send() : show(step + 1);
 }
 $('#bk-go').onclick = next; $('#bk-back').onclick = () => show(step - 1);
