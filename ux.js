@@ -199,3 +199,63 @@ const warm = e => {
 };
 for (const t of ['pointerover', 'touchstart', 'focusin']) document.addEventListener(t, warm, { passive: true });
 }
+
+/* places on the Pokhara chart: the lines ripple like water, more where you point */
+{
+const NS = 'http://www.w3.org/2000/svg';
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
+for (const chart of document.querySelectorAll('.ladder__svg')) {
+  const marker = chart.querySelector('.ladder__marker'), rows = [...chart.querySelectorAll('.ladder__row')].map((el, i) => {
+    const n = k => +el.dataset[k], name = el.querySelector('.ladder__name'), line = el.querySelector('.ladder__line'), under = el.querySelector('.ladder__under');
+    return { el, i, x0: n('x0'), y0: n('y0'), x1: n('x1'), y1: n('y1'), nx: +name.getAttribute('x'), name, line, under, w: 0, amp: 0, goal: 0 };
+  });
+  const home = rows.find(r => r.el.matches('.is-base')) || rows[0];
+  const measure = () => rows.forEach(r => { const w = r.name.getComputedTextLength(); if (w) r.w = w; draw(r, 0) });
+  const draw = (r, t) => {
+    const dx = r.x1 - r.x0, dy = r.y1 - r.y0, N = 40;
+    let d = '';
+    for (let i = 0; i <= N; i++) {
+      const u = i / N, s = u * u * (3 - 2 * u);
+      d += (i ? 'L' : 'M') + (r.x0 + dx * u).toFixed(1) + ' ' + (r.y0 + dy * s + r.amp * Math.sin(u * Math.PI) * Math.sin(u * 13 - t * 5 + r.i)).toFixed(2);
+    }
+    r.line.setAttribute('d', d);
+    if (!r.w) return;
+    const M = Math.round(r.w / 4), k = 2 * Math.PI / Math.max(22, r.w / 8);
+    d = '';
+    for (let i = 0; i <= M; i++) { const x = r.w * i / M; d += (i ? 'L' : 'M') + (r.nx + x).toFixed(1) + ' ' + (r.y1 + 14 + r.amp * .42 * Math.sin(x * k - t * 6 + r.i)).toFixed(2) }
+    r.under.setAttribute('d', d);
+  };
+  let on = null, visible = false, frame = 0, last = 0, clock = 0, entered = 0;
+  const tick = now => {
+    const dt = Math.min(.05, (now - last) / 1000 || 0); last = now; clock += dt;
+    for (const r of rows) {
+      const wash = entered ? Math.max(0, 1 - Math.abs((clock - entered) - r.i * .13 - .25) / .45) * 7 : 0;
+      r.goal = Math.max(on === r ? 6 : on ? .4 : 1.3, wash);
+      r.amp += (r.goal - r.amp) * Math.min(1, dt * 7);
+      draw(r, clock);
+    }
+    frame = visible ? requestAnimationFrame(tick) : 0;
+  };
+  const go = () => { if (!frame && visible && !calm.matches) { last = performance.now(); frame = requestAnimationFrame(tick) } };
+  const point = r => {
+    if (on === r) return;
+    on = r;
+    chart.classList.toggle('is-pointing', !!r);
+    rows.forEach(x => x.el.classList.toggle('is-on', x === r));
+    marker?.style.setProperty('--y', (r || home).y0 + 'px');
+  };
+  for (const r of rows) {
+    r.el.addEventListener('pointerenter', () => point(r));
+    r.el.addEventListener('focusin', () => point(r));
+    r.el.addEventListener('focusout', () => point(null));
+  }
+  chart.addEventListener('pointerleave', () => point(null));
+  addEventListener('pageshow', () => point(null));
+  measure(); document.fonts?.ready.then(measure);
+  new IntersectionObserver(([x]) => {
+    visible = x.isIntersecting;
+    if (visible) { measure(); if (!entered && !calm.matches) entered = clock || .001; go() }
+  }, { threshold: .25 }).observe(chart);
+  calm.addEventListener('change', () => { if (calm.matches) { cancelAnimationFrame(frame); frame = 0; rows.forEach(r => { r.amp = 0; draw(r, 0) }) } else go() });
+}
+}

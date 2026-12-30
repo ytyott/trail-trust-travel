@@ -136,3 +136,89 @@
 .rules li,.team__member,.statement__facts li{align-content:start}
 @media (prefers-color-scheme:dark){.about__photo img,.trek-row__photo img{filter:brightness(.88)}}
 @media (prefers-reduced-motion:reduce){.trek-row__photo img{transition:none}}
+
+/* Pokhara chart: places are links and the lines move like water */
+.ladder__svg--narrow{display:none}
+.ladder__row{cursor:pointer;outline:none;transition:opacity .2s}
+.ladder__row .ladder__line,.ladder__row .ladder__under{fill:none;stroke:var(--moraine);stroke-width:1;stroke-linejoin:round;transition:stroke .2s,stroke-width .2s}
+.ladder__row .ladder__under{stroke-width:1.5}
+.ladder__hit{fill:transparent}
+.ladder__row .ladder__name,.ladder__row .ladder__alt{transition:fill .2s}
+.ladder__row .ladder__go{fill:none;stroke:var(--blaze);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:translateX(-8px);transition:opacity .2s,transform .25s cubic-bezier(.16,1,.3,1)}
+.ladder__row circle.ladder__ring{fill:none;stroke:var(--blaze);stroke-width:1.5;opacity:0;transform-box:fill-box;transform-origin:center}
+.is-pointing .ladder__row:not(.is-on){opacity:.42}
+.ladder__row.is-on .ladder__line,.ladder__row.is-on .ladder__under{stroke:var(--blaze);stroke-width:2.25}
+.ladder__row.is-on .ladder__name,.ladder__row.is-on .ladder__alt{fill:var(--blaze)}
+.ladder__row.is-on .ladder__dot{fill:var(--blaze)}
+.ladder__row.is-on .ladder__go{opacity:1;transform:none}
+.ladder__row.is-on .ladder__ring{animation:ladder-ring 1.6s ease-out infinite}
+.ladder__row.is-on .ladder__ring+.ladder__ring{animation-delay:.8s}
+.ladder__row:focus-visible .ladder__hit{stroke:var(--blaze);stroke-width:2}
+.ladder__row.is-here{cursor:default}
+.ladder__marker{--y:0px;fill:none;stroke:var(--blaze);stroke-width:2;transform:translateY(var(--y));transition:transform .5s cubic-bezier(.22,1.2,.36,1)}
+@keyframes ladder-ring{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(5.5)}}
+@media (max-width:520px){
+  .ladder__svg--wide{display:none}
+  .ladder__svg--narrow{display:block;max-width:none}
+  .ladder__svg--narrow .ladder__tick text{font-size:14px}
+  .ladder__svg--narrow .ladder__row .ladder__alt{font-size:14px}
+  .ladder__svg--narrow .ladder__row .ladder__name{font-size:16px}
+}
+
+/* A page for each place */
+.place__hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:flex-end;min-height:min(86svh,52rem);margin-top:var(--header-h,4.25rem);background:var(--dusk);color:#f1f4f6}
+.place__photo{position:absolute;inset:0;z-index:-2;width:100%;max-width:none;height:100%;object-fit:cover}
+.place__hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to bottom,rgb(11 18 23/.25),rgb(11 18 23/0) 25%,rgb(11 18 23/.34) 50%,rgb(11 18 23/.72) 72%,rgb(11 18 23/.88) 92%)}
+.place__text{width:100%;padding:6rem var(--gutter) clamp(6rem,12vw,9.5rem)}
+.place__text .crumbs,.place__text .crumbs a,.place__text .crumbs li{color:#f1f4f6}
+.place__title{margin-top:.75rem;font-size:clamp(2rem,6vw,5rem);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
+.place__title .word{display:inline-block;white-space:nowrap}
+.place__title .letter{display:inline-block}
+.waves{position:absolute;left:0;right:0;bottom:-1px;height:clamp(3.5rem,8vw,7rem);overflow:hidden;pointer-events:none}
+.waves svg{position:absolute;left:0;bottom:0;width:200%;max-width:none;height:100%;fill:var(--glacier)}
+.waves svg:nth-child(1){height:100%;opacity:.28}
+.waves svg:nth-child(2){height:78%;opacity:.5}
+.waves svg:nth-child(3){height:52%}
+.place__credit{padding:.5rem var(--gutter) 0;font-size:.875rem;line-height:1.4;color:var(--moraine)}
+.place__main{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter);padding:clamp(2.5rem,5vw,4.5rem) var(--gutter) clamp(3rem,7vw,6rem)}
+.place__main .post__meta{grid-row:1;margin-top:0}
+.place__main .post__meta div{max-width:24rem}
+.place__main .post__meta dd{text-align:right}
+.place__main .post__body{grid-row:1;margin-top:0}
+.place__main .post__body>.place__lede{font-size:clamp(1.375rem,2.2vw,1.75rem);line-height:1.4;margin-bottom:1.5rem;text-wrap:pretty}
+.place__shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem var(--gutter);padding:0 var(--gutter) clamp(3rem,7vw,6rem)}
+.place__shot{margin:0}
+.place__frame{overflow:hidden;background:var(--moraine)}
+.place__frame img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;transition:scale .5s cubic-bezier(.16,1,.3,1)}
+.place__shot:hover img{scale:1.03}
+.place__shot figcaption{margin-top:.75rem;font-size:.875rem;line-height:1.45;color:var(--moraine)}
+.place__shot figcaption b{display:block;font-weight:400;font-size:1rem;color:var(--slate)}
+.place+.pokhara,.place .pokhara{border-top:1px solid var(--c-line)}
+@media (prefers-reduced-motion:no-preference){
+  .waves svg{animation:wave-drift 26s linear infinite}
+  .waves svg:nth-child(2){animation-duration:17s;animation-direction:reverse}
+  .waves svg:nth-child(3){animation-duration:12s}
+  .place__title .letter{animation:letter-wave .8s cubic-bezier(.16,1,.3,1) calc(var(--i)*32ms + .1s) both}
+  .place__photo{animation:place-settle 1.6s cubic-bezier(.16,1,.3,1) both}
+}
+@media (prefers-reduced-motion:reduce){.ladder__row.is-on .ladder__ring{animation:none}.ladder__marker,.ladder__row .ladder__go,.place__frame img{transition:none}}
+@keyframes wave-drift{to{transform:translateX(-50%)}}
+@keyframes letter-wave{0%{opacity:0;transform:translateY(.7em) rotate(6deg)}55%{opacity:1;transform:translateY(-.09em) rotate(-1.5deg)}100%{opacity:1;transform:none}}
+@keyframes place-settle{from{scale:1.06}to{scale:1}}
+@media (max-width:899px){
+  .place__hero{min-height:min(74svh,38rem)}
+  .place__main{display:block}
+  .place__main .post__meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid var(--c-line)}
+  .place__main .post__meta dd{text-align:left}
+}
+@media (max-width:599px){
+  .place__shots{grid-template-columns:minmax(0,1fr)}
+  .place__main .post__meta{display:block}
+  .place__main .post__meta div{display:flex;max-width:none;padding:.75rem 0;border-top:1px solid var(--c-line)}
+  .place__main .post__meta dd{margin-top:0;text-align:right}
+}
+@media (prefers-color-scheme:dark){.place__photo,.place__frame img{filter:brightness(.88)}}
+.place__shot:only-child{grid-column:1/-1}
+.place__shot:only-child img{aspect-ratio:21/9}
+.place__shot--pano:only-child img{aspect-ratio:4/1}
+@media (max-width:599px){.place__shot:only-child img,.place__shot--pano:only-child img{aspect-ratio:3/2;object-position:48% 50%}}
