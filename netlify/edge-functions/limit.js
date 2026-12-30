@@ -10,7 +10,7 @@ export default (request, context) => {
   /* Netlify also serves the live site under this name; there should be one address only */
   if (url.hostname === 'main--trail-trust-travel.netlify.app') return Response.redirect(SITE + url.pathname + url.search, 301);
   const list = url.pathname.startsWith('/crm-app');
-  if (url.hostname === CRM || (list && /^deploy-preview-\d+--/.test(url.hostname))) return crm(request, context);
+  if (url.hostname === CRM || ((list || url.pathname.startsWith('/__/')) && /^deploy-preview-\d+--/.test(url.hostname))) return crm(request, context);
   if (list) return new Response('Not found.\n', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
   if (request.method === 'GET' || request.method === 'HEAD') return;
   if (/^\/enquiry(\.html|\/)?$/.test(url.pathname)) return;
