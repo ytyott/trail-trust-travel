@@ -1,5 +1,5 @@
 /* Puts a checked form straight into the customer list (Firestore), next to the email that Netlify sends.
-   Needs CRM_KEY in Netlify's environment variables: the key file of a service account that may only write to this one database.
+   Needs CRM_KEY in Netlify's environment variables: the private key file from Firebase (Project settings, Service accounts).
    Without it, or if Google doesn't answer, nothing is lost: the enquiry has already been stored and emailed. */
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const real = s => { const d = new Date(s + 'T12:00:00Z'); return !isNaN(d) && d.toISOString().slice(0, 10) === s; };
