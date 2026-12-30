@@ -23,8 +23,8 @@ html,body{background:var(--glacier);color:var(--slate)}
 .skyline__clouds [fill="#ffffff"]{fill:light-dark(#fff,#4b5a64)}
 .wordmark__mark [fill="#132029"]{fill:var(--slate)}
 .wordmark__mark [fill="#edf1f4"]{fill:var(--glacier)}
-.altimeter,.cta{background:light-dark(#132029,#0b1217);color:var(--snow)}
-.statement__facts .mono,.altimeter__label,.cta__alt{color:var(--coral)}
+.cta{background:light-dark(#132029,#0b1217);color:var(--snow)}
+.statement__facts .mono,.cta__alt{color:var(--coral)}
 .field__error{color:var(--deep)}
 
 /* 9: text on a coloured ground takes its tint */
@@ -50,7 +50,7 @@ p,li,dd,blockquote{text-align:left}
 .statement__text{line-height:1.25}
 
 /* 8: labels and buttons in sentence case */
-.button,.text-link,.nav-link,.menu-button,.altimeter__label,.altimeter__range,.skyline__name,.statement__facts .mono,.guide-teaser__more,.site-footer__h,.grade-scale__item dt,.field__label,.crumbs ol,.facts dt,.trek-photo__tag,.profile__readout-day,.day__num,.inex__h,.chapter__back,.rules .mono,.team__role,.contact__details dt,.glance dt{text-transform:none;letter-spacing:0}
+.button,.text-link,.nav-link,.menu-button,.skyline__name,.statement__facts .mono,.guide-teaser__more,.site-footer__h,.grade-scale__item dt,.field__label,.crumbs ol,.facts dt,.trek-photo__tag,.profile__readout-day,.day__num,.inex__h,.chapter__back,.rules .mono,.team__role,.contact__details dt,.glance dt{text-transform:none;letter-spacing:0}
 .facts dt,.field__label,.contact__details dt,.glance dt,.inex__h,.statement__facts .mono,.rules .mono,.site-footer__h,.day__num,.crumbs ol{font-size:.875rem}
 
 /* 2, 13: the line of text is half the button's height, and the sides get more room than the top */
@@ -80,8 +80,6 @@ p,li,dd,blockquote{text-align:left}
 .more summary{min-height:2.75rem}
 .copy-row,.enquiry__foot,.trek-row__days,.trek-row__meta,.crumbs ol,.day__meta{align-items:baseline}
 .contact__details .copy-row{align-items:center}
-.altimeter{align-items:baseline;padding-top:.55rem}
-.altimeter__track{align-self:flex-start;margin-top:.62rem}
 
 /* 11: help text sits under the label, not inside the field */
 .field__hint{font-size:.9375rem;line-height:1.35;color:var(--moraine)}
@@ -117,3 +115,8 @@ p,li,dd,blockquote{text-align:left}
 .ask__btn.is-on .xf{translate:var(--shift,0)}
 /* small phones: name on one line */
 @media (max-width:389px){.wordmark{gap:.5rem}.wordmark .wordmark__text{white-space:nowrap;font-size:.71875rem}.wordmark .wordmark__mark{width:2.1rem}}
+
+/* the altitude bar at the bottom of the screen is gone, so no page keeps room for it */
+:root{--alt-h:0px}
+/* the last line of the footer stays clear of the "Ask a question" button */
+body:has(.ask-wrap) .site-footer{padding-bottom:5.5rem}
