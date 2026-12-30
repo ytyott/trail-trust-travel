@@ -129,7 +129,7 @@ function vToday(recs) {
   const go = (r, line) => h`<li><button class="pick" data-act="open" data-id="${r.id}" data-k="s${r.id}">${tile(r.start)}<span><strong>${short(r)}</strong>${line}</span></button></li>`;
   put($('#t-body'), h`<div class="two"><div>
     ${due.length ? h`<h2>To do</h2>${rows(due)}` : ''}${soon.length ? h`<h2 style="margin-top:${due.length ? 32 : 0}px">Soon</h2>${rows(soon)}` : ''}
-    ${!list.length ? h`<p>Nobody is waiting for you. New website enquiries show up when you open this page or press Check Gmail.</p>` : ''}</div>
+    ${!list.length ? h`<p>Nobody is waiting for you. New bookings and enquiries from the website show up here by themselves.</p>` : ''}</div>
     <div class="side">${out.length ? h`<section><h2>On the trail now</h2><ul>${out.map(r => go(r, h`${r.name}, back ${showDay(endDay(r), false)}`))}</ul></section>` : ''}
     <section><h2>Next to leave</h2>${next.length ? h`<ul>${next.map(r => go(r, h`${r.name}, ${pax(r) || 'group size not set'}, in ${count(daysBetween(T, r.start), 'day')}`))}</ul>` : h`<p class="soft">No booked treks with a start date.</p>`}</section>
     <section><h2>Money</h2><dl class="sum"><dt>Waiting for an answer on quotes</dt><dd class="n">${usd(N.quoted)}</dd><dt>Still to collect on bookings</dt><dd class="n">${usd(N.due)}</dd><dt>Received this year</dt><dd class="n">${usd(N.received)}</dd></dl></section></div></div>`);
