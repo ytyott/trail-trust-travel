@@ -1,7 +1,7 @@
 /* crm.rajeshtiwari.com.np: the customer list. Same Netlify project as the website, but its own address, so nothing on the website
    (the ads in the journal, for example) can reach it. The files are in crm-app/. The website's own address never shows them. */
 export const CRM = 'crm.rajeshtiwari.com.np';
-const PROJECT = 'FIREBASE_PROJECT'; // the Firebase project's id
+const PROJECT = 'trail-trust-travel-crm'; // the Firebase project's id
 const FILES = /^\/(?:(?:app|config|cloud|logic|treks)\.js|app\.css|icon\.svg|icon-\d+\.png|crm\.webmanifest|fonts\/[\w-]+\.woff2)$/;
 const POLICY = ["default-src 'none'", "script-src 'self' https://apis.google.com", "style-src 'self' 'unsafe-inline'", "img-src 'self' data:", "font-src 'self'", "manifest-src 'self'",
   "connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com", "frame-src 'self'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'", 'upgrade-insecure-requests'].join('; ');
