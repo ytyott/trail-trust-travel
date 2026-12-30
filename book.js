@@ -42,7 +42,9 @@ function word(t, s) {
 
 /* ---- step 1 ---- */
 const list = $('#bk-list');
-list.innerHTML = TREKS.map(t => `<label class="bk-trek" data-days="${t.days}"><input type="radio" name="bk-trek" value="${t.slug}"><img src="/photos/thumb/${t.slug}.webp" width="480" height="360" alt="" loading="lazy" decoding="async"><span class="bk-trek__in"><strong>${esc(t.name)}</strong><span>${t.days} days, up to ${t.max.toLocaleString('en-US')} m</span><span>${esc(t.grade)}</span><span class="mono">${range(t.lo, t.hi)}</span></span></label>`).join('');
+/* the page already holds this list, so nothing jumps while it loads; it is only rewritten when the data block says something else */
+const rows = TREKS.map(t => `<label class="bk-trek" data-days="${t.days}"><input type="radio" name="bk-trek" value="${t.slug}"><img src="/photos/thumb/${t.slug}.webp" width="480" height="360" alt="" loading="lazy" decoding="async"><span class="bk-trek__in"><strong>${esc(t.name)}</strong><span>${t.days} days, up to ${t.max.toLocaleString('en-US')} m</span><span>${esc(t.grade)}</span><span class="mono">${range(t.lo, t.hi)}</span></span></label>`).join('');
+if (list.innerHTML !== rows) list.innerHTML = rows;
 $('#bk-len').addEventListener('change', e => {
   const [a, b] = e.target.value.split('-').map(Number); let n = 0;
   $$('.bk-trek').forEach(l => { const ok = +l.dataset.days >= a && +l.dataset.days <= b; l.hidden = !ok; n += ok });
@@ -204,5 +206,5 @@ const from = location.hash.slice(1);
 if (TREKS.some(t => t.slug === from)) { if (B.trek !== from) { B.trek = from; save() } history.replaceState({}, '', '#dates'); step = 1 }
 else step = Math.max(0, STEPS.indexOf(from));
 while (step > 0 && !ready(step)) step--;
-past(); box.classList.add('is-on'); paint();
+past(); paint();
 }

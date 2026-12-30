@@ -3,7 +3,7 @@
 .book{padding-top:calc(var(--header-h) + clamp(1.75rem,4vw,3.25rem))!important}
 .book .page-head{padding-bottom:clamp(1.5rem,3vw,2.5rem);row-gap:1rem;border-bottom:0}
 .book .page-lede{grid-column:1/-1;max-width:64ch}
-.bk{display:none;padding:0 var(--gutter) clamp(3rem,7vw,6rem)}.bk.is-on{display:block}
+.bk{padding:0 var(--gutter) clamp(3rem,7vw,6rem)}
 .bk [hidden]{display:none!important}
 .bk h2{font-family:var(--f-display);font-weight:800;font-stretch:125%;font-size:clamp(1.5rem,1.2rem + 1.2vw,2.25rem);line-height:1.1;text-transform:uppercase;outline:0}
 .bk h3{font-family:var(--f-display);font-weight:700;font-size:1.125rem;line-height:1.2}
@@ -71,7 +71,7 @@
 #bk-bar-sum{flex:1;line-height:1.3;min-width:0}#bk-bar-sum b{display:block;font-family:var(--f-body);font-weight:700;font-size:1.0625rem;font-variant-numeric:tabular-nums}#bk-bar-sum span{font-size:.9375rem;color:var(--moraine)}
 #bk-back{background:none;border:0;min-height:3.25rem;padding:0 .5rem 0 0;text-decoration:underline;text-decoration-color:var(--blaze);text-underline-offset:.2em}
 #bk-go{min-height:3.5rem;font-size:1.25rem;padding:.75rem 1.75rem;border:0;color:var(--on-slate);cursor:pointer}#bk-go:hover,#bk-go:focus-visible{color:var(--on-blaze)}
-@media(max-width:600px){#bk-go{font-size:1.125rem;padding:.75rem 1.125rem}#bk-bar-sum b{font-size:.9375rem}#bk-steps button{padding-right:.375rem}#bk-steps b{font-size:1rem}#bk-steps span{font-size:.875rem}.bk-cal{margin-inline:calc(-1*var(--gutter));padding-inline:var(--gutter)}}
+@media(max-width:600px){#bk-go{font-size:1.125rem;padding:.75rem 1.125rem}#bk-bar-sum b{font-size:.9375rem}#bk-steps button{padding-right:.375rem}#bk-steps b{font-size:1rem}#bk-steps span{font-size:.875rem}.bk-cal{max-width:none;margin-inline:calc(-1*var(--gutter));padding-inline:var(--gutter)}}
 @media(min-width:1000px){.bk__bar{margin-inline:0;padding-inline:0}}
 #bk-done{scroll-margin-top:6rem}#bk-done .bk-code{font-size:clamp(2rem,6vw,3.25rem);letter-spacing:.04em;margin-top:.25rem}#bk-done>p{max-width:56ch;font-size:1.1875rem;line-height:1.5;margin-top:1rem}
 #bk-app{margin-top:2.5rem}
