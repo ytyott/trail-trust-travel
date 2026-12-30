@@ -236,3 +236,4 @@
 .booking .table{margin-top:0}
 .booking .table td:last-child,.booking .table th:last-child{padding-left:1rem}
 @media (max-width:767px){.booking__grid{grid-template-columns:minmax(0,1fr)}}
+.about__visit,.cta,.faq,.grade-scale,.guide-teaser,.index-section,.inex,.next-trek,.pokhara,.site-footer,.statement,.team,.trek-enquiry,.trek-guide{content-visibility:visible}

@@ -1,4 +1,6 @@
 /* Trail Trust Travel: interaction layer. Plain script, no library. */
+/* visitor counts: hold anything sent before the counter has loaded */
+window.va ||= function () { (window.vaq ||= []).push(arguments) };
 {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement;

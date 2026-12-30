@@ -19,6 +19,45 @@
           "value": "public, max-age=604800"
         }
       ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+        }
+      ]
+    },
+    {
+      "source": "/((?!journal/).*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'sha256-QJZ55ipkoay48N39JK6hLvbcMR3w0gpEl/SUoEv040g='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://trail-trust-travel.netlify.app; frame-src 'none'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self' https://trail-trust-travel.netlify.app; upgrade-insecure-requests"
+        }
+      ]
+    },
+    {
+      "source": "/journal/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self' https://trail-trust-travel.netlify.app; upgrade-insecure-requests"
+        }
+      ]
     }
   ],
   "redirects": [
