@@ -237,3 +237,9 @@
 .booking .table td:last-child,.booking .table th:last-child{padding-left:1rem}
 @media (max-width:767px){.booking__grid{grid-template-columns:minmax(0,1fr)}}
 .about__visit,.cta,.faq,.grade-scale,.guide-teaser,.index-section,.inex,.next-trek,.pokhara,.site-footer,.statement,.team,.trek-enquiry,.trek-guide{content-visibility:visible}
+
+/* booking link in the menu, and beside the contact form */
+@media (min-width:768px){.nav-book{white-space:nowrap;padding-inline:1rem;background:var(--slate);color:var(--on-slate)}.nav-book:before{left:0;right:0;top:0;height:100%}.nav-book[aria-current=page]:after{display:none}}
+@media (min-width:768px) and (max-width:940px){.site-nav ul{gap:.9rem}.nav-link{font-size:1rem}.nav-book{padding-inline:.8rem}.nav-book__more{display:none}.wordmark__text{white-space:nowrap}}
+.contact__book{margin-bottom:1.5rem;line-height:1.5}
+.trek-ask .text-link{white-space:nowrap}

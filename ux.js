@@ -62,7 +62,7 @@ if (mail) { const row = mail.parentElement; row.classList.add('copy-row'); row.a
 
 /* the Ask button that opens into a panel */
 const form = $('#enquiry');
-if (!$('.contact__details')) {
+if (!$('.contact__details') && !$('.book')) {
   const trek = form && $('.trek-hero__title')?.textContent.trim().replace(/ trek(?= via|$)/, '');
   const wrap = document.createElement('div'), dim = document.createElement('div');
   dim.className = 'ask-dim'; wrap.className = 'ask-wrap';

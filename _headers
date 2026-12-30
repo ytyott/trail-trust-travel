@@ -33,6 +33,9 @@
 /contact/*
   Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-QJZ55ipkoay48N39JK6hLvbcMR3w0gpEl/SUoEv040g='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests
 
+/book/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-QJZ55ipkoay48N39JK6hLvbcMR3w0gpEl/SUoEv040g='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests
+
 /privacy/*
   Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-QJZ55ipkoay48N39JK6hLvbcMR3w0gpEl/SUoEv040g='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests
 
