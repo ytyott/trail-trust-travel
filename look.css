@@ -115,3 +115,5 @@ p,li,dd,blockquote{text-align:left}
 .ask__word>:last-child{justify-self:end}
 .ask__btn .xf{transition:translate .2s var(--ease)}
 .ask__btn.is-on .xf{translate:var(--shift,0)}
+/* small phones: name on one line */
+@media (max-width:389px){.wordmark{gap:.5rem}.wordmark .wordmark__text{white-space:nowrap;font-size:.71875rem}.wordmark .wordmark__mark{width:2.1rem}}

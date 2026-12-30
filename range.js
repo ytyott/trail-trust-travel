@@ -11,9 +11,9 @@ var S = .0336, LX = 2847, LY = 2343, D2R = Math.PI / 180;
 function unpack(buf) {
   var n = new DataView(buf).getUint32(0, true), a = new Uint8Array(buf, 4), c = [], o = 0, i, k;
   for (k = 0; k < 3; k++) { var r = new Int32Array(n), v = 0; for (i = 0; i < n; i++) { var e = a[o + i] | a[o + n + i] << 8; v += e & 1 ? -(e + 1) / 2 : e / 2; r[i] = v; } o += 2 * n; c.push(r); }
-  var xy = new Float64Array(n * 2), P = new Float32Array(n * 3), top = new Float32Array(260 * 116);      // top: highest ground in each 0.8 km square, to keep the camera above it
+  var xy = new Float64Array(n * 2), P = new Float32Array(n * 4), top = new Float32Array(260 * 116);      // top: highest ground in each 0.8 km square, to keep the camera above it
   for (i = 0; i < n; i++) {
-    xy[2 * i] = c[0][i]; xy[2 * i + 1] = c[1][i]; var x = P[3 * i] = (c[0][i] - LX) * S, y = P[3 * i + 1] = c[2][i] * .002, z = P[3 * i + 2] = (c[1][i] - LY) * S;
+    xy[2 * i] = c[0][i]; xy[2 * i + 1] = c[1][i]; var x = P[4 * i] = (c[0][i] - LX) * S, y = P[4 * i + 1] = c[2][i] * .002, z = P[4 * i + 2] = (c[1][i] - LY) * S; P[4 * i + 3] = Math.exp(-y / 1.35);
     var q = ((z + 79) / .8 | 0) * 260 + ((x + 96) / .8 | 0); if (y > top[q]) top[q] = y;
   }
   return { P: P, T: new Delaunator(xy).triangles, G: top };
@@ -41,16 +41,18 @@ vec3 skyc(vec3 d){float h=max(d.y,0.);vec3 c=mix(vec3(.66,.78,.89),vec3(.27,.47,
 float s=max(dot(d,sun),0.);return c+vec3(1.,.86,.66)*(pow(s,6.)*.10+pow(s,64.)*.18);}
 vec3 tone(vec3 c){c*=1.02;c=(c*(2.51*c+.03))/(c*(2.43*c+.59)+.14);c=pow(clamp(c,0.,1.),vec3(1./2.2));return mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.10);}`;
 var VS = `#version 300 es
-precision highp float;layout(location=0) in vec3 p;uniform mat4 M;out vec3 w;out vec2 u;
-void main(){w=p;u=(p.xz/.0336+vec2(2847.,2343.)-vec2(640.,560.))/vec2(4704.,2128.);gl_Position=M*vec4(p,1.);}`;
+precision highp float;layout(location=0) in vec4 p;uniform mat4 M;out vec4 w;out vec2 u;
+void main(){w=p;u=(p.xz/.0336+vec2(2847.,2343.)-vec2(640.,560.))/vec2(4704.,2128.);gl_Position=M*vec4(p.xyz,1.);}`;
 var FS = `#version 300 es
-precision highp float;in vec3 w;in vec2 u;out vec4 o;uniform sampler2D land,noise;` + COMMON + `
-void main(){vec3 c=texture(land,clamp(u,.001,.999)).rgb;c*=c*2.6;vec3 v=w-eye;float d=length(v);v/=d;
+precision highp float;in vec4 w;in vec2 u;out vec4 o;uniform sampler2D land,noise;uniform float thin;` + COMMON + `
+void main(){vec3 c=texture(land,clamp(u,.001,.999)).rgb;c*=c*2.6;vec3 v=w.xyz-eye;float d=length(v);v/=d;
 float n=texture(noise,vec2(w.x-w.z,w.y*.8+w.z*.3)*1.3).r+texture(noise,vec2(w.x*.7+w.z,w.y*1.1)*.47).r-1.;c*=1.+n*.8;
 vec2 q=abs(u-.5)-.5;float k=smoothstep(-.004,.006,max(q.x,q.y));if(k>0.)c=mix(c,mix(vec3(.24,.21,.17),vec3(1.25,1.22,1.25),smoothstep(4.9,5.7,w.y+n*.9))*(1.+n*.6),k);
 if(abs(w.y-.794)<.0013&&w.x>-1.6&&w.x<2.4&&w.z>-1.7&&w.z<2.3){vec3 r=reflect(v,normalize(vec3(n*.05,1.,n*.04)));r.y=abs(r.y);float f=.04+.96*pow(1.-max(-v.y,0.),4.);c=mix(vec3(.010,.038,.045),skyc(r),clamp(f*1.5+.16,0.,1.));}
-float H=1.35,dy=w.y-eye.y,ay=abs(dy)<.02?exp(-eye.y/H):H*(exp(-eye.y/H)-exp(-w.y/H))/dy,od=d*(.0052+.036*ay);
-vec3 ex=exp(-od*vec3(.62,1.,1.62));o=vec4(tone(c*ex+mix(vec3(.26,.42,.68),vec3(.62,.74,.86),smoothstep(0.,2.0,od))*(1.-ex)),1.);}`;
+// haze: thicker in the valleys, blue in the distance. No exp() here: some phone chips get its sign wrong
+float dy=w.y-eye.y,ay=abs(dy)<.05?thin:1.35*(thin-w.w)/dy,od=clamp(d*(.0052+.036*ay),0.,12.);
+vec3 y=od*vec3(.155,.25,.405),t=1./(1.+y*(1.+y*(.5+y*.1667)));t*=t;t*=t;
+o=vec4(tone(c*t+mix(vec3(.26,.42,.68),vec3(.62,.74,.86),smoothstep(0.,2.0,od))*(1.-t)),1.);}`;
 var SV = `#version 300 es
 out vec2 s;void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.;s=p;gl_Position=vec4(p,.99999,1.);}`;
 var SF = `#version 300 es
@@ -104,7 +106,7 @@ function makeView(canvas, base) {
     var p = gl.createProgram(), u = {};
     [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]].forEach(function (s) { var o = gl.createShader(s[0]); gl.shaderSource(o, s[1]); gl.compileShader(o); gl.attachShader(p, o); });
     gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'shader');
-    ['M', 'eye', 'land', 'noise', 'B', 'f'].forEach(function (k) { u[k] = gl.getUniformLocation(p, k); }); return { p: p, u: u };
+    ['M', 'eye', 'thin', 'land', 'noise', 'B', 'f'].forEach(function (k) { u[k] = gl.getUniformLocation(p, k); }); return { p: p, u: u };
   }
   function tex(unit, inner, fmt, data, wrap, n) {
     gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
@@ -114,12 +116,12 @@ function makeView(canvas, base) {
   function img(src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { no(new Error(src)); }; i.src = src; }); }
   return Promise.all([heightsAway(base + 'land.bin'), img(base + 'land.webp')]).then(function (d) {
     var land = prog(VS, FS), sky = prog(SV, SF), va = gl.createVertexArray(), none = gl.createVertexArray(), count = d[0].T.length, fence = null;
-    gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, d[0].P, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+    gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, d[0].P, gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, d[0].T, gl.STATIC_DRAW);
     tex(0, gl.RGB8, gl.RGB, d[1], gl.CLAMP_TO_EDGE); tex(1, gl.RGBA8, gl.RGBA, roughness(256), gl.REPEAT, 256); gl.enable(gl.DEPTH_TEST);
     function draw(cam, eye) {
       gl.viewport(0, 0, canvas.width, canvas.height); gl.clear(gl.DEPTH_BUFFER_BIT);
-      gl.depthFunc(gl.LESS); gl.useProgram(land.p); gl.bindVertexArray(va); gl.uniformMatrix4fv(land.u.M, false, cam.M); gl.uniform3fv(land.u.eye, eye); gl.uniform1i(land.u.land, 0); gl.uniform1i(land.u.noise, 1); gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
+      gl.depthFunc(gl.LESS); gl.useProgram(land.p); gl.bindVertexArray(va); gl.uniformMatrix4fv(land.u.M, false, cam.M); gl.uniform3fv(land.u.eye, eye); gl.uniform1f(land.u.thin, Math.exp(-eye[1] / 1.35)); gl.uniform1i(land.u.land, 0); gl.uniform1i(land.u.noise, 1); gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_INT, 0);
       gl.depthFunc(gl.LEQUAL); gl.useProgram(sky.p); gl.bindVertexArray(none); gl.uniformMatrix3fv(sky.u.B, false, cam.B); gl.uniform2fv(sky.u.f, cam.f); gl.uniform1i(sky.u.noise, 1); gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     return {
@@ -129,8 +131,15 @@ function makeView(canvas, base) {
       /* false while the machine is still busy with the last picture, so work never piles up */
       free: function () { if (!fence) return true; var s = gl.clientWaitSync(fence, 0, 0); if (s === gl.TIMEOUT_EXPIRED) return false; gl.deleteSync(fence); fence = null; return true; },
       draw: function (cam, eye) { draw(cam, eye); if (fence) gl.deleteSync(fence); fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); },
-      /* how long one small picture takes here, in milliseconds */
-      time: function (cam, eye) { var t = [], p = new Uint8Array(4); canvas.width = 640; canvas.height = 300; for (var i = 0; i < 4; i++) { var a = performance.now(); draw(cam, eye); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p); t.push(performance.now() - a); } return Math.min(t[1], t[2], t[3]); }
+      /* one small test picture: how long it takes here, and whether the colors come out right */
+      test: function (cam, eye, want) {
+        var t = [], p = new Uint8Array(4), a, i; canvas.width = 640; canvas.height = 300;
+        for (i = 0; i < 4; i++) { a = performance.now(); draw(cam, eye); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, p); t.push(performance.now() - a); }
+        var px = new Uint8Array(640 * 300 * 4), got = [], off = 0, flat = true; gl.readPixels(0, 0, 640, 300, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        for (var j = 0; j < 4; j++) for (i = 0; i < 8; i++) { var c = [0, 0, 0], n = 0; for (var y = j * 75; y < j * 75 + 75; y += 5) for (var x = i * 80; x < i * 80 + 80; x += 5) { var q = (y * 640 + x) * 4; c[0] += px[q]; c[1] += px[q + 1]; c[2] += px[q + 2]; n++; } got.push(Math.round(c[0] / n), Math.round(c[1] / n), Math.round(c[2] / n)); }
+        got.forEach(function (v, k) { off += Math.abs(v - want[k]); if (Math.abs(v - got[k % 3]) > 3) flat = false; });
+        return { ms: Math.min(t[1], t[2], t[3]), off: flat ? 0 : off / got.length, got: got };      // a browser that hides the pixels gives one flat color: that says nothing
+      }
     };
   });
 }
@@ -148,6 +157,7 @@ var STOPS = [
   {"id":"lamjung-himal","name":"Lamjung Himal","h":"6,983","eye":[22.92,4.8,-20.07],"at":[23.65,5.4,-30.54],"fov":34,"fovS":40,"near":"lamjung-himal","sees":[7,6],"alt":"Lamjung Himal, the eastern end of the Annapurna range","top":[23.65,6.983,-30.54]},
   {"id":"manaslu","name":"Manaslu","h":"8,163","eye":[70.42,5.9,-38.43],"at":[59.98,6.7,-37.33],"fov":34,"fovS":40,"near":"manaslu","sees":[8],"alt":"Manaslu from the east, above Samagaon","top":[59.98,8.163,-37.33]}
 ];
+var WANT = [131,129,131,112,111,116,143,139,136,138,132,128,143,135,131,112,106,106,147,141,136,106,103,106,188,188,193,146,149,157,157,157,160,177,176,177,194,194,197,135,134,138,165,167,172,169,175,187,177,201,218,178,206,225,174,203,223,169,191,207,179,192,204,181,201,217,183,208,226,181,208,226,149,193,222,146,191,221,143,189,221,141,188,220,141,188,220,143,189,221,146,191,221,149,193,222];                             // average colors of the test picture, bottom left first
 var $ = function (s) { return root.querySelector(s); }, stage = $('.range__stage'), canvas = $('canvas'), input = $('.range__input'), mark = $('.range__mark'), files = $('.range__files'), pic = $('.range__still');
 var BASE = root.getAttribute('data-range'), still = $('.range__still img'), source = $('.range__still source'), last = STOPS.length - 1, go1 = $('.range__go--prev'), go2 = $('.range__go--next');
 var calm = matchMedia('(prefers-reduced-motion: reduce)'), narrow = matchMedia('(max-width: 767px)');
@@ -312,7 +322,7 @@ function start() {
   if (started || off || calm.matches) return; started = true; if (!('DecompressionStream' in window) || (navigator.connection && navigator.connection.saveData)) return stop3d('not supported');
   canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); if (view) stop3d('context lost'); });
   makeView(canvas, BASE).then(function (v) {
-    var ms = v.time(camera(STOPS[5].eye, STOPS[5].at, .6, 2.13), STOPS[5].eye); root.setAttribute('data-3d', ms.toFixed(1) + ' ms'); if (ms > 200) throw new Error('too slow, ' + Math.round(ms) + ' ms');
+    var t = v.test(camera(STOPS[5].eye, STOPS[5].at, .6, 2.13), STOPS[5].eye, WANT), ms = t.ms; root.test = t; root.setAttribute('data-3d', ms.toFixed(1) + ' ms, off ' + t.off.toFixed(1)); if (t.off > 14) throw new Error('colors come out wrong here, ' + Math.round(t.off)); if (ms > 200) throw new Error('too slow, ' + Math.round(ms) + ' ms');
     if (ms < 7) v.fine(); budget = clamp(192000 * 24 / ms, 150000, narrow.matches ? 1e6 : 2.4e6); ways = {}; view = v; canvas.hidden = false; if (moving) wake();
   }).catch(function (e) { stop3d(e.message); });
 }

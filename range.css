@@ -93,3 +93,10 @@
 .ask-wrap{transition:opacity .2s,visibility 0s}
 .range-on .ask-wrap{opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
 @media (prefers-reduced-motion:reduce){.range__stage canvas,.range__tag,.range__go svg{transition:none}}
+@media (pointer:coarse){.range__pad{display:none}}
+/* a phone held sideways: the picture has to fit between the header and the altitude bar */
+@media (max-height:520px) and (orientation:landscape){
+  .range{--stage:max(14rem,100svh - var(--header-h,3.5rem) - var(--alt-h,2.5rem) - .5rem)}
+  .range__mark{height:3rem;padding:0 .75rem}
+  .range__go{bottom:.625rem}
+}
