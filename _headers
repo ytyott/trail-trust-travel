@@ -1,9 +1,14 @@
+# One set of rules for every address, so a new page is covered from the start.
+# Journal articles show Google ads and get their own content policy from netlify/edge-functions/journal.js.
+# If the small menu script inside the pages, or a <style> block in book.html or index.html, changes, its sha256 value here must change too.
 /*
   X-Content-Type-Options: nosniff
-  X-Frame-Options: SAMEORIGIN
+  X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
-  Strict-Transport-Security: max-age=63072000
+  Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-QJZ55ipkoay48N39JK6hLvbcMR3w0gpEl/SUoEv040g='; style-src 'self' 'sha256-gFwsY4sjAyiG2HtdFl0yo3x+BXrKagvGDYKmWBdZmhI=' 'sha256-vCoPPpYeQK2H44exrbUdlkQKPPb01MUdKYOYYPc+lWM='; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests
 
 /next/*
   Cache-Control: public, max-age=31536000, immutable
@@ -13,43 +18,3 @@
 
 /range/*
   Cache-Control: public, max-age=604800
-
-# Journal articles load Google ads, so they get a lighter script policy than every other page.
-/journal/*
-  Content-Security-Policy: base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests
-
-/
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-QJZ55ipkoay48N39JK6hLvbcMR3w0gpEl/SUoEv040g='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests
-
-/treks/*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-QJZ55ipkoay48N39JK6hLvbcMR3w0gpEl/SUoEv040g='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests
-
-/pokhara/*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-QJZ55ipkoay48N39JK6hLvbcMR3w0gpEl/SUoEv040g='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests
-
-/guide/*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-QJZ55ipkoay48N39JK6hLvbcMR3w0gpEl/SUoEv040g='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests
-
-/about/*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-QJZ55ipkoay48N39JK6hLvbcMR3w0gpEl/SUoEv040g='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests
-
-/contact/*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-QJZ55ipkoay48N39JK6hLvbcMR3w0gpEl/SUoEv040g='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests
-
-/book/*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-QJZ55ipkoay48N39JK6hLvbcMR3w0gpEl/SUoEv040g='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests
-
-/privacy/*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-QJZ55ipkoay48N39JK6hLvbcMR3w0gpEl/SUoEv040g='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests
-
-/search/*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-QJZ55ipkoay48N39JK6hLvbcMR3w0gpEl/SUoEv040g='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests
-
-/enquiry/*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-QJZ55ipkoay48N39JK6hLvbcMR3w0gpEl/SUoEv040g='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests
-
-/journal
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-QJZ55ipkoay48N39JK6hLvbcMR3w0gpEl/SUoEv040g='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests
-
-/journal.html
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-QJZ55ipkoay48N39JK6hLvbcMR3w0gpEl/SUoEv040g='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests

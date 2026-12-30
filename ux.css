@@ -106,3 +106,34 @@ html[data-key] :is(.faq__item,.more)::details-content{transition:none}
   :is(.faq__item,.more)::details-content{transition:none}
 }
 @media print{.ask-wrap,.ask-dim{display:none}}
+
+/* these were style="" attributes in the pages. As classes, the content policy can refuse every inline style.
+   !important and the doubled names make them win over the other rules, as the attributes did. */
+.form-note a{color:inherit}
+.form-note{margin-top:12px;padding:12px 14px;background:#132029;color:#f1f4f6;font:15px/1.5 system-ui,sans-serif}
+.i0{--i:0}.i1{--i:1}.i2{--i:2}.i3{--i:3}.i4{--i:4}.i5{--i:5}.i6{--i:6}.i7{--i:7}.i8{--i:8}.i9{--i:9}.i10{--i:10}.i11{--i:11}.i12{--i:12}.i13{--i:13}.i14{--i:14}.i15{--i:15}.i16{--i:16}.i17{--i:17}.i18{--i:18}.i19{--i:19}.i20{--i:20}.i21{--i:21}.i22{--i:22}.i23{--i:23}.i24{--i:24}.i25{--i:25}.i26{--i:26}
+.st1{padding:0 var(--gutter) 4rem!important}
+.st2{margin:0 0 2rem!important}
+.st3{font-size:1.125rem!important}
+.st4{margin:0!important}
+.st5{margin-top:.5rem!important}
+.st6{font-size:.9375rem!important}
+.st7{margin-top:1.5rem!important}
+.st8{margin-top:2rem!important}
+:root .st9.st9{--y:342.04px}
+.st10{object-position:50% 45%!important}
+:root .st11.st11{--y:407.09px}
+.st12{object-position:34% 50%!important}
+:root .st13.st13{--y:354.15px}
+.st14{object-position:78% 40%!important}
+.st15{object-position:50% 82%!important}
+.st16{object-position:50% 85%!important}
+.st17{object-position:60% 60%!important}
+:root .st18.st18{--y:339.02px}
+.st19{object-position:40% 40%!important}
+:root .st20.st20{--y:372.3px}
+.st21{object-position:62% 40%!important}
+.st22{object-position:38% 50%!important}
+:root .st23.st23{--y:47.82px}
+.st24{object-position:46% 30%!important}
+:root .st25.st25{--y:236.91px}

@@ -1,2 +1,9 @@
 _site
 .netlify
+
+# never commit passwords or keys
+.env
+.env.*
+*.pem
+*.key
+node_modules

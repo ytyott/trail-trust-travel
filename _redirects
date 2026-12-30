@@ -1,5 +1,6 @@
 # the enquiry form posts here
 /enquiry  /enquiry.html  200!
-# Netlify's own address goes to the real one
+# Netlify's own addresses go to the real one
 https://trail-trust-travel.netlify.app/*  https://www.rajeshtiwari.com.np/:splat  301!
+https://main--trail-trust-travel.netlify.app/*  https://www.rajeshtiwari.com.np/:splat  301!
 /pokhara  /guide#pokhara  302!

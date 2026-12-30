@@ -62,7 +62,7 @@
         },
         {
           "key": "X-Frame-Options",
-          "value": "SAMEORIGIN"
+          "value": "DENY"
         },
         {
           "key": "Referrer-Policy",
@@ -71,24 +71,18 @@
         {
           "key": "Permissions-Policy",
           "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
-        }
-      ]
-    },
-    {
-      "source": "/((?!journal/).*)",
-      "headers": [
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin-allow-popups"
+        },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-QJZ55ipkoay48N39JK6hLvbcMR3w0gpEl/SUoEv040g='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests"
-        }
-      ]
-    },
-    {
-      "source": "/journal/(.*)",
-      "headers": [
-        {
-          "key": "Content-Security-Policy",
-          "value": "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' 'sha256-QJZ55ipkoay48N39JK6hLvbcMR3w0gpEl/SUoEv040g='; style-src 'self' 'sha256-gFwsY4sjAyiG2HtdFl0yo3x+BXrKagvGDYKmWBdZmhI=' 'sha256-vCoPPpYeQK2H44exrbUdlkQKPPb01MUdKYOYYPc+lWM='; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests"
         }
       ]
     }

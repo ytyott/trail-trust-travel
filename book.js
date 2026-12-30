@@ -20,10 +20,13 @@ const today = iso(new Date()), FIRST = plus(today, 2), LAST = plus(today, 548);
 const usd = n => 'USD ' + (Math.round(n * 100) / 100).toLocaleString('en-US', { maximumFractionDigits: 0 });
 const range = (a, b) => usd(a) + ' to ' + usd(b).slice(4);
 
-const B = { trek: '', start: '', flex: 'A few days either way', group: 2, name: '', email: '', phone: '', country: '', walked: '', note: '', ...read(sessionStorage, 'ttt-book', {}) };
+/* only the choices are kept in the tab, never who is asking: other scripts on the site (ads in the journal) could read that. What comes back is checked. */
+const was = Object(read(sessionStorage, 'ttt-book', {})), text = (x, ok) => typeof x === 'string' && ok.test(x) ? x : '';
+const B = { trek: text(was.trek, /^[a-z-]{1,40}$/), start: text(was.start, /^\d{4}-\d\d-\d\d$/), flex: text(was.flex, /^[A-Za-z ,]{1,40}$/), group: Math.max(1, Math.min(20, Math.round(+was.group) || 2)), name: '', email: '', phone: '', country: '', walked: '', note: '', ref: text(was.ref, /^[A-Z2-9]{5}$/) };
 if (B.start && (B.start < FIRST || B.start > LAST)) B.start = '';
 let step = 0, view = null, busy = false, done = false;
-const trek = () => TREKS.find(t => t.slug === B.trek), save = () => keep(sessionStorage, 'ttt-book', B);
+const trek = () => TREKS.find(t => t.slug === B.trek), save = () => keep(sessionStorage, 'ttt-book', { trek: B.trek, start: B.start, flex: B.flex, group: B.group, ref: B.ref });
+save(); // also drops details an older version of this page kept
 const ready = n => (n < 1 || !!trek()) && (n < 2 || !!B.start) && (n < 3 || !faults().length);
 const back = () => plus(B.start, trek().days - 1);
 
@@ -92,7 +95,7 @@ cal.addEventListener('keydown', e => {
 
 /* ---- step 3 ---- */
 const form = $('#bk-form'), fields = ['name', 'email', 'phone', 'country', 'walked', 'note', 'flex'];
-for (const f of fields) { const el = $('#bk-' + f); el.value = B[f] || el.value; B[f] = el.value; el.addEventListener('input', () => { B[f] = el.value; if (el.getAttribute('aria-invalid') === 'true') fault(f, ''); save() }) }
+for (const f of fields) { const el = $('#bk-' + f); const first = el.value; el.value = B[f] || first; if (!el.value) el.value = first; B[f] = el.value; el.addEventListener('input', () => { B[f] = el.value; if (el.getAttribute('aria-invalid') === 'true') fault(f, ''); save() }) }
 const size = $('#bk-group'); size.value = B.group;
 const setSize = n => { B.group = Math.max(1, Math.min(20, Math.round(n) || 1)); size.value = B.group; fault('group', ''); save(); paint() };
 size.addEventListener('change', () => setSize(+size.value)); $('#bk-less').onclick = () => setSize(B.group - 1); $('#bk-more').onclick = () => setSize(B.group + 1);
@@ -127,7 +130,7 @@ function paint() {
     const c = cost(); side.querySelector('img').src = '/photos/thumb/' + t.slug + '.webp';
     $('#bk-s-name').textContent = t.name; $('#bk-s-when').textContent = B.start ? say(B.start) + ' to ' + say(back()) : t.days + ' days, date not chosen yet';
     $('#bk-s-who').textContent = heads(); $('#bk-s-price').textContent = range(c.lo, c.hi); $('#bk-s-each').textContent = range(t.lo, t.hi) + ' per person'; $('#bk-s-dep').textContent = 'About ' + range(c.lo * DEPOSIT, c.hi * DEPOSIT);
-    $('#bk-bar-sum').innerHTML = `<b class="mono">${range(c.lo, c.hi)}</b><span>for ${heads()}</span>`;
+    $('#bk-bar-sum').innerHTML = `<b class="mono">${range(c.lo, c.hi)}</b><span>for ${esc(heads())}</span>`;
     if (step === 1) months();
     if (step === 3) {
       const row = (k, v, go) => `<div><dt>${k}</dt><dd>${esc(v)}</dd><button type="button" class="bk-change" data-go="${go}" aria-label="Change ${k.toLowerCase()}">Change</button></div>`;
@@ -180,7 +183,7 @@ async function send() {
     $('a', p).href = `mailto:${TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent('Name: ' + line(B.name) + '\r\nEmail: ' + line(B.email) + '\r\nTrek: ' + t.name + '\r\nGroup: ' + B.group + '\r\n\r\n' + message.replace(/\n/g, '\r\n'))}`;
     p.focus({ preventScroll: true }); p.scrollIntoView({ block: 'center' }); return;
   }
-  const mine = [{ ref, trek: t.name, start: B.start, sent: today }, ...read(localStorage, 'ttt-requests', [])].slice(0, 5); keep(localStorage, 'ttt-requests', mine);
+  const mine = [{ ref, trek: t.name, start: B.start, sent: today }, ...sent()].slice(0, 5); keep(localStorage, 'ttt-requests', mine);
   $('#bk-done-text').textContent = `We've got your request for ${t.name}, starting ${say(B.start)}, for ${heads()}. We'll check the date and write to ${line(B.email)} within two days. If you don't hear from us, look in your spam folder or write to ${TO}.`;
   $('#bk-done-ref').textContent = ref; done = true;
   delete B.ref; B.trek = B.start = B.note = $('#bk-note').value = ''; save(); paint(); history.replaceState({}, '', location.pathname);
@@ -189,8 +192,9 @@ async function send() {
 $('#bk-again').onclick = () => { done = false; $('#bk-done').hidden = true; step = 0; paint(); past(); show(0) };
 
 /* ---- requests already sent from this device ---- */
+const sent = () => { const l = read(localStorage, 'ttt-requests', []); return Array.isArray(l) ? l : [] };
 function past() {
-  const l = read(localStorage, 'ttt-requests', []).filter(r => r && r.start >= today), el = $('#bk-past'); el.hidden = !l.length;
+  const l = sent().filter(r => r && r.start >= today), el = $('#bk-past'); el.hidden = !l.length;
   $('ul', el).innerHTML = l.map(r => `<li>${esc(r.trek)}, starting ${esc(say(r.start))}. Sent ${esc(say(r.sent))}, reference <b class="mono">${esc(r.ref)}</b></li>`).join('');
 }
 $('#bk-forget').onclick = () => { try { localStorage.removeItem('ttt-requests') } catch {} past() };
