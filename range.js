@@ -194,7 +194,7 @@ function place(M, W, H) {
   if (!m.ok) { m.x = W / 2; m.y = H * .4; }
   var px = clamp(m.x, left + 16, W - 16), py = clamp(m.y, mh + 34, H - 78), mx = clamp(px - mw / 2, left + 10, Math.max(left + 10, W - mw - 10)), my = py - mh - 20;
   mark.style.transform = 'translate(' + mx.toFixed(1) + 'px,' + my.toFixed(1) + 'px)'; mark.style.setProperty('--tip', clamp(px - mx, 8, mw - 8).toFixed(1) + 'px');
-  if (mark.at !== near) { mark.at = near; $('.range__mark-top').textContent = near ? STOPS[near].h + ' m' : 'You are here'; $('.range__mark-name').textContent = STOPS[near].name; if (!files.hidden && !direct) show(near); }
+  if (mark.at !== near) { mark.at = near; $('.range__mark-top').textContent = STOPS[near].h + ' m'; $('.range__mark-name').textContent = STOPS[near].name; if (!files.hidden && !direct) show(near); }
   done.push({ x: px, y: py, bx: mx, by: my, w: mw, h: mh });
   tags.forEach(function (t, i) {
     var p = project(M, STOPS[i].top, W, H); t.ok = false;

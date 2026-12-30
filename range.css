@@ -20,9 +20,9 @@
 .range__tag:before{content:"";position:absolute;left:-.5px;bottom:3px;width:1px;height:calc(var(--up,58px) - 44px);background:var(--ink);opacity:.7}
 .range__tag-in{position:absolute;left:var(--dx,0);top:calc(var(--up,58px)*-1);display:grid;align-content:center;height:42px;padding:0 .5rem;white-space:nowrap;text-align:center}
 .range__tag-in:before{content:"";position:absolute;inset:-4px 0}
-.range__tag b{font-weight:700;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
+.range__tag b{font-weight:700}
 .range__tag b+span{font:400 .875rem/1.2 var(--f-mono);letter-spacing:-.03em}
-.range__tag:hover b,.range__tag:focus-visible b{text-decoration-thickness:2px}
+.range__tag:hover .range__tag-in{background:rgb(241 244 246/.8)}
 .range__tag:focus-visible{outline:none}
 .range__tag:focus-visible .range__tag-in{outline:3px solid var(--red)}
 
@@ -32,8 +32,8 @@
 .range__mark-text{display:grid;gap:.125rem}
 .range__mark-top{font:400 .875rem/1.2 var(--f-mono);letter-spacing:-.02em}
 .range__mark-name{font:700 1.0625rem/1.15 var(--f-display)}
-.range__mark-name{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em}
-.range__mark:hover .range__mark-name{text-decoration-thickness:2px}
+.range__mark:hover{background:#9e2718}
+.range__mark:hover:after{background:#9e2718}
 .range__mark:focus-visible,.range__go:focus-visible{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 3px #fff}
 
 /* previous and next, for people without a trackpad */
