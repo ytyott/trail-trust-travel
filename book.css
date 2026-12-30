@@ -7,7 +7,7 @@
 .bk [hidden]{display:none!important}
 .bk h2{font-family:var(--f-display);font-weight:800;font-stretch:125%;font-size:clamp(1.5rem,1.2rem + 1.2vw,2.25rem);line-height:1.1;text-transform:uppercase;outline:0}
 .bk h3{font-family:var(--f-display);font-weight:700;font-size:1.125rem;line-height:1.2}
-.bk button{font:inherit;color:inherit;cursor:pointer;border-radius:0}
+.bk button{font:inherit;cursor:pointer;border-radius:0}.bk button:where(:not(.button)){color:inherit}
 .bk :is(button,input,select,textarea,a):focus-visible{outline:3px solid var(--blaze);outline-offset:2px}
 .bk__err{color:var(--deep);font-size:1rem;margin-top:.75rem}
 .bk__help{color:var(--moraine);max-width:60ch;margin-top:.75rem;line-height:1.5}
