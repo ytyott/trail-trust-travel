@@ -63,7 +63,7 @@ if (mail) { const row = mail.parentElement; row.classList.add('copy-row'); row.a
 /* the Ask button that opens into a panel */
 const form = $('#enquiry');
 if (!$('.contact__details')) {
-  const trek = form && $('.trek-hero__title')?.textContent.trim();
+  const trek = form && $('.trek-hero__title')?.textContent.trim().replace(/ trek(?= via|$)/, '');
   const wrap = document.createElement('div'), dim = document.createElement('div');
   dim.className = 'ask-dim'; wrap.className = 'ask-wrap';
   wrap.innerHTML = `<div class="ask" id="ask" aria-labelledby="ask-t">
