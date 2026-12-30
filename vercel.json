@@ -1,6 +1,30 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [
+        {
+          "type": "host",
+          "value": ".*\\.vercel\\.app"
+        }
+      ],
+      "destination": "https://www.rajeshtiwari.com.np/$1",
+      "permanent": false
+    },
+    {
+      "source": "/pokhara",
+      "destination": "/guide#pokhara",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/enquiry",
+      "destination": "https://trail-trust-travel.netlify.app/enquiry"
+    }
+  ],
   "headers": [
     {
       "source": "/next/(.*)",
@@ -67,19 +91,6 @@
           "value": "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; upgrade-insecure-requests"
         }
       ]
-    }
-  ],
-  "redirects": [
-    {
-      "source": "/pokhara",
-      "destination": "/guide#pokhara",
-      "permanent": false
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/enquiry",
-      "destination": "https://trail-trust-travel.netlify.app/enquiry"
     }
   ]
 }

@@ -7,7 +7,7 @@ Netlify publishes every push to `main`. Each publish uses 15 of the free plan's 
 - `_headers`: security headers and caching. If the small menu script inside the pages changes, its `sha256` value there must change too.
 - `_redirects`: the enquiry form address and redirects.
 - `enquiry.html`: tells Netlify about the enquiry form. Don't delete it.
-- `vercel.json`: the same rules for Vercel, the previous host.
+- `vercel.json`: the same rules for Vercel, the previous host. It also sends every `vercel.app` address to the real site. Keep the Vercel account, because it holds the domain's DNS.
 
 ## Booking page
 
