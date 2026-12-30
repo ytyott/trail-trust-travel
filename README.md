@@ -25,3 +25,10 @@ Netlify publishes every push to `main`, so collect changes and push them togethe
 - At rest the page shows a picture (`range/<name>.webp`, and `-phone` for phones). The 3D part (`range/land.bin` and `range/land.webp`, about 0.5 MB) loads when the section is on screen. It measures how fast the device is and draws smaller pictures on slow ones. If it's too slow, or 3D is off, only the pictures change.
 - Cameras, heights and labels are in the `STOPS` list in `range.js`. If you change a height, change it in `index.html` too.
 - Keep the credit text under "How this view was made". The licences for the height data and the satellite colors require it.
+
+## Customer list (CRM) at crm.rajeshtiwari.com.np
+
+- The files are in `crm-app/`. `netlify/lib/crm.js` shows them only on that address and gives them their own content policy. On the website's address they don't exist.
+- Signing in and the storage are Firebase (Google), free plan. `crm-app/config.js` says which project; those values are public by design. Who may read or change customers is decided by the rules in Firebase, not by the page.
+- `crm-app/cloud.js` is a built file. Its source and the rules are kept outside this repository.
+- Every form that passes the check in `enquiry.js` is also added to the list by `netlify/lib/intake.js`. It needs `CRM_KEY` in Netlify's environment variables. Without it the form still works and the email still arrives. Never put that key in this repository.

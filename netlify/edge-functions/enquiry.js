@@ -1,6 +1,8 @@
 /* Checks every enquiry and booking request on the server before Netlify Forms stores it and emails it.
    The checks in ux.js and book.js only help the visitor; a bot can skip those, but not this one.
    One visitor can send about 5 in 3 minutes; Netlify needs up to 10 seconds before it starts to refuse. If you add a trek, add it here too. */
+import { intake } from '../lib/intake.js';
+
 const NOT_SURE = 'Not sure yet, please advise';
 const TREKS = {
   'not-sure': NOT_SURE,
@@ -68,6 +70,7 @@ export default async (request, context) => {
   headers.delete('content-length');
   const stored = await context.next(new Request(request.url, { method: 'POST', headers, body: new URLSearchParams(got.fields).toString() }));
   if (stored.status >= 400) return stored;
+  context.waitUntil?.(intake(got.fields, TREKS)); // the visitor doesn't wait for this
   /* our pages only need to know it worked; a browser without JavaScript goes to the thank you page */
   return request.headers.get('sec-fetch-mode') === 'navigate' ? new Response(null, { status: 303, headers: { Location: '/enquiry', 'Cache-Control': 'no-store' } }) : say(200, 'Thank you.');
 };

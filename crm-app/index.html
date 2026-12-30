@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trail Trust Travel CRM</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#132029">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="crm.webmanifest">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="out">
+<section id="door">
+  <div class="door-in"><svg viewBox="0 0 64 36" aria-hidden="true"><path class="sky" d="M4 33A28 28 0 0 1 60 33Z"/><path class="hill" d="M9 33L21.5 19 26 23.5 33.5 10.5 36 14 38.5 10 47 22.5 51 19 55.5 33Z"/><path d="M23 33L35 28.6 29 25.2 36.3 21.8 33 18.8" fill="none" stroke="#b8301c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="18.6" r="2.6" fill="#b8301c"/><rect class="sky" y="33" width="64" height="3"/></svg>
+  <h1>Customers and bookings</h1><p>For the owner of Trail Trust Travel. If you'd like to book a trek, go to <a href="https://www.rajeshtiwari.com.np/book">our booking page</a>.</p>
+  <button id="door-in" class="main" hidden>Sign in with Google</button><p id="door-note" role="status"></p></div>
+</section>
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 64 36" aria-hidden="true"><path class="sky" d="M4 33A28 28 0 0 1 60 33Z"/><path class="hill" d="M9 33L21.5 19 26 23.5 33.5 10.5 36 14 38.5 10 47 22.5 51 19 55.5 33Z"/><path d="M23 33L35 28.6 29 25.2 36.3 21.8 33 18.8" fill="none" stroke="#b8301c" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="33" cy="18.6" r="2.6" fill="#b8301c"/><rect class="sky" y="33" width="64" height="3"/></svg><span>Trail Trust Travel</span></div>
+  <span id="state" role="status"></span>
+  <button id="b-set" class="icon" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button>
+  <button id="b-add" class="main">Add<span class="long"> enquiry</span></button>
+</header>
+<nav id="tabs" aria-label="Pages">
+  <button data-tab="today">Today</button><button data-tab="enquiries">Enquiries</button><button data-tab="treks">Treks</button><button data-tab="customers">Customers</button><button data-tab="numbers">Numbers</button>
+</nav>
+<div id="demo" class="bar" hidden><span>Example customers. Nothing here is saved.</span><button id="b-leave">Leave</button></div>
+<div id="trouble" class="bar bad" role="alert" hidden><span></span><button id="b-retry" hidden>Try again</button></div>
+
+<main id="main" tabindex="-1">
+  <section data-view="today">
+    <div class="band">
+      <div><h1 id="t-title">Opening your list</h1><p id="t-sub"></p></div>
+      <div class="route">
+        <svg viewBox="0 0 500 100" preserveAspectRatio="none" aria-hidden="true">
+          <path class="far" d="M0 100V52L30 44 62 60 96 30 130 48 168 26 204 50 246 18 280 34 318 12 352 30 396 8 430 36 462 26 500 46V100Z"/>
+          <path class="near" d="M0 100V90L26 86 50 78 78 84 104 70 150 62 172 70 206 54 250 44 268 50 306 34 350 14 372 26 398 32 418 46 450 54 476 68 500 72V100Z"/>
+          <path class="trail" d="M0 90L26 86 50 78 78 84 104 70 150 62 172 70 206 54 250 44 268 50 306 34 350 14 372 26 398 32 418 46 450 54 476 68 500 72"/>
+        </svg>
+        <div class="dots" aria-hidden="true"><span style="left:10%;top:78%"></span><span style="left:30%;top:62%"></span><span style="left:50%;top:44%"></span><span style="left:70%;top:14%"></span><span style="left:90%;top:54%"></span></div>
+      </div>
+      <div class="stops"><div class="stops-in" id="t-stops"></div></div>
+    </div>
+    <div class="wrap" id="t-body"></div>
+  </section>
+
+  <section data-view="enquiries" hidden><div class="wrap">
+    <div class="head"><h1>Enquiries</h1><div class="tools">
+      <input type="search" id="q" placeholder="Search name, email, notes" aria-label="Search enquiries">
+      <select id="q-trek" aria-label="Show one trek"><option value="">All treks</option></select>
+      <label><input type="checkbox" id="q-closed"> Show closed</label></div></div>
+    <div id="e-body"></div>
+  </div></section>
+
+  <section data-view="treks" hidden><div class="wrap"><div class="head"><h1>Treks</h1></div><div id="k-body"></div></div></section>
+
+  <section data-view="customers" hidden><div class="wrap">
+    <div class="head"><h1>Customers</h1><div class="tools"><input type="search" id="c-q" placeholder="Search name, email, country" aria-label="Search customers"><button id="b-csv">Download as a spreadsheet</button></div></div>
+    <div id="c-body"></div>
+  </div></section>
+
+  <section data-view="numbers" hidden><div class="wrap">
+    <div class="head"><h1>Numbers</h1><div class="tools"><select id="n-from" aria-label="Period"><option value="year">This year</option><option value="12">Last 12 months</option><option value="all">Everything</option></select></div></div>
+    <div id="n-body"></div>
+  </div></section>
+</main>
+
+<dialog id="one" class="drawer" aria-labelledby="o-name"></dialog>
+
+<dialog id="add" class="drawer" aria-labelledby="a-title"><header><h2 id="a-title">Add an enquiry</h2><button type="button" data-close>Close</button></header>
+  <form id="a-form" class="part"><div class="grid one">
+    <label class="w"><span>Name</span><input id="a-name" name="name" required maxlength="120" autocomplete="off"></label>
+    <label><span>Email</span><input id="a-email" name="email" type="email" maxlength="254" autocomplete="off"></label>
+    <label><span>Phone or WhatsApp</span><input id="a-phone" name="phone" type="tel" maxlength="40" autocomplete="off"></label>
+    <label><span>Trek</span><select id="a-trek" name="trek"></select></label>
+    <label><span>Came from</span><select id="a-source" name="source"></select></label>
+    <label><span>Group size</span><input id="a-group" name="group" type="number" min="0" max="99" inputmode="numeric"></label>
+    <label><span>Dates they gave</span><input id="a-dates" name="dates" maxlength="200" placeholder="Mid October, 2 weeks"></label>
+    <label class="w"><span>What they wrote</span><textarea id="a-message" name="message" rows="6" maxlength="6000"></textarea></label>
+    <div class="w row"><button class="main">Add enquiry</button></div></div></form></dialog>
+
+<dialog id="set" class="drawer" aria-labelledby="s-title"><header><h2 id="s-title">Settings</h2><button type="button" data-close>Close</button></header><div id="s-body"></div></dialog>
+
+<div id="toast" role="status" hidden><span></span><button hidden></button></div>
+
+<script src="treks.js"></script>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+<script src="config.js"></script>
+<script src="cloud.js"></script>
+</body>
+</html>

@@ -2,4 +2,4 @@
 # The checks in netlify/edge-functions run on Netlify's servers and are found there by themselves.
 [build]
   publish = "_site"
-  command = "rm -rf _site && mkdir _site && cp -r *.html *.css ux.js book.js book.webmanifest range.js range icons search.js search.json sitemap.xml robots.txt ads.txt icon.svg share.jpg _headers _redirects journal next photos pokhara treks .well-known _site/"
+  command = "rm -rf _site && mkdir _site && cp -r *.html *.css ux.js book.js book.webmanifest range.js range icons search.js search.json sitemap.xml robots.txt ads.txt icon.svg share.jpg _headers _redirects journal next photos pokhara treks .well-known crm-app _site/"
