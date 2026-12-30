@@ -262,13 +262,13 @@ for (const chart of document.querySelectorAll('.ladder__svg')) {
 
 /* enquiry form: send it from the page, and keep email as the way out if that fails */
 {
-const TO = 'rajyesnt1@gmail.com';
+const TO = 'rajyesnt1@gmail.com', WHERE = 'https://trail-trust-travel.netlify.app/enquiry';
 document.addEventListener('submit', async e => {
   const f = e.target;
   if (!f.matches('.enquiry')) return;
   e.preventDefault();
   const v = n => (f.elements[n]?.value || '').trim();
-  if (v('_honey') || f.dataset.busy) return;
+  if (v('website') || f.dataset.busy) return;
   const pick = f.elements.trek, trek = pick.options[pick.selectedIndex].text;
   const subject = (pick.value === 'not-sure' ? 'Trek enquiry' : 'Trek enquiry: ' + trek) + ' from ' + v('name');
   const rows = { Name: v('name'), email: v('email'), Trek: trek, 'Group size': v('group') || 'not given', Dates: v('dates') || 'not given', Message: v('message') };
@@ -278,10 +278,10 @@ document.addEventListener('submit', async e => {
   note.hidden = true; f.dataset.busy = 1; button.disabled = true; label.textContent = 'Sending';
   let ok = false;
   try {
-    const stop = new AbortController(), late = setTimeout(() => stop.abort(), 20000);
-    const r = await fetch('https://formsubmit.co/ajax/' + TO, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...rows, _subject: subject, _template: 'table' }), signal: stop.signal });
+    const stop = new AbortController(), late = setTimeout(() => stop.abort(), 15000);
+    const r = await fetch(WHERE, { method: 'POST', body: new URLSearchParams({ 'form-name': 'trek-enquiry', subject, name: rows.Name, email: rows.email, trek, group: rows['Group size'], dates: rows.Dates, message: rows.Message, website: '' }), signal: stop.signal });
     clearTimeout(late);
-    ok = r.ok && String((await r.json()).success) === 'true';
+    ok = r.ok;
   } catch {}
   delete f.dataset.busy; button.disabled = false; label.textContent = was;
   note.hidden = false; note.classList.toggle('is-sent', ok); note.classList.toggle('is-failed', !ok); note.textContent = '';
