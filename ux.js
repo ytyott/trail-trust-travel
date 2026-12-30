@@ -259,3 +259,46 @@ for (const chart of document.querySelectorAll('.ladder__svg')) {
   calm.addEventListener('change', () => { if (calm.matches) { cancelAnimationFrame(frame); frame = 0; rows.forEach(r => { r.amp = 0; draw(r, 0) }) } else go() });
 }
 }
+
+/* enquiry form: send it from the page, and keep email as the way out if that fails */
+{
+const TO = 'rajyesnt1@gmail.com';
+document.addEventListener('submit', async e => {
+  const f = e.target;
+  if (!f.matches('.enquiry')) return;
+  e.preventDefault();
+  const v = n => (f.elements[n]?.value || '').trim();
+  if (v('_honey') || f.dataset.busy) return;
+  const pick = f.elements.trek, trek = pick.options[pick.selectedIndex].text;
+  const subject = (pick.value === 'not-sure' ? 'Trek enquiry' : 'Trek enquiry: ' + trek) + ' from ' + v('name');
+  const rows = { Name: v('name'), email: v('email'), Trek: trek, 'Group size': v('group') || 'not given', Dates: v('dates') || 'not given', Message: v('message') };
+  const button = f.querySelector('button[type=submit]'), label = button.querySelector('.button__label'), was = label.textContent;
+  let note = f.querySelector('.form-note');
+  if (!note) { note = document.createElement('div'); note.className = 'form-note'; note.setAttribute('role', 'status'); note.tabIndex = -1; f.append(note) }
+  note.hidden = true; f.dataset.busy = 1; button.disabled = true; label.textContent = 'Sending';
+  let ok = false;
+  try {
+    const stop = new AbortController(), late = setTimeout(() => stop.abort(), 20000);
+    const r = await fetch('https://formsubmit.co/ajax/' + TO, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...rows, _subject: subject, _template: 'table' }), signal: stop.signal });
+    clearTimeout(late);
+    ok = r.ok && String((await r.json()).success) === 'true';
+  } catch {}
+  delete f.dataset.busy; button.disabled = false; label.textContent = was;
+  note.hidden = false; note.classList.toggle('is-sent', ok); note.classList.toggle('is-failed', !ok); note.textContent = '';
+  const add = (tag, text, more = {}) => note.appendChild(Object.assign(document.createElement(tag), { textContent: text }, more));
+  if (ok) {
+    add('strong', 'Your enquiry has been sent.');
+    add('span', `We'll reply to ${rows.email}. If you don't hear from us in two days, check your spam folder or email ${TO}.`);
+    f.elements.message.value = '';
+  } else {
+    add('strong', "We couldn't send it from this page.");
+    add('span', `Nothing you typed is lost. Send it from your email app instead, or write to ${TO}.`);
+    const body = Object.entries(rows).map(([k, x]) => (k === 'email' ? 'Email' : k) + ': ' + x).join('\r\n');
+    note.appendChild(document.createElement('br'));
+    const a = add('a', '', { className: 'button', href: `mailto:${TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}` });
+    a.append(Object.assign(document.createElement('span'), { className: 'button__label', textContent: 'Open it in my email app' }));
+  }
+  note.focus({ preventScroll: true });
+  if (note.getBoundingClientRect().bottom > innerHeight - 80) note.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}, true);
+}

@@ -222,3 +222,17 @@
 .place__shot:only-child img{aspect-ratio:21/9}
 .place__shot--pano:only-child img{aspect-ratio:4/1}
 @media (max-width:599px){.place__shot:only-child img,.place__shot--pano:only-child img{aspect-ratio:3/2;object-position:48% 50%}}
+
+/* Enquiry result and booking terms */
+.form-note{scroll-margin-top:calc(var(--header-h,4.25rem) + 1rem)}
+.form-note strong{display:block;margin-bottom:.25rem;font-size:1.125rem}
+.form-note.is-sent{border-left:4px solid #6fbf8f}
+.form-note.is-failed{border-left:4px solid #ef8f7d}
+.form-note .button{margin-top:.75rem;background:#f1f4f6;color:#132029;text-decoration:none}
+.booking{margin-top:clamp(3rem,7vw,6rem);padding:clamp(2.5rem,5vw,4rem) var(--gutter) clamp(3.5rem,7vw,6rem);border-top:1px solid var(--c-line);scroll-margin-top:var(--header-h,4.25rem)}
+.booking__grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.5rem clamp(2rem,6vw,6rem);margin-top:1.5rem;align-items:start}
+.booking__text{max-width:36rem;line-height:1.65}
+.booking__text p+p{margin-top:1em}
+.booking .table{margin-top:0}
+.booking .table td:last-child,.booking .table th:last-child{padding-left:1rem}
+@media (max-width:767px){.booking__grid{grid-template-columns:minmax(0,1fr)}}
