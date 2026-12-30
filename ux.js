@@ -1,6 +1,4 @@
 /* Trail Trust Travel: interaction layer. Plain script, no library. */
-/* visitor counts: hold anything sent before the counter has loaded */
-window.va ||= function () { (window.vaq ||= []).push(arguments) };
 {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement;
@@ -264,7 +262,7 @@ for (const chart of document.querySelectorAll('.ladder__svg')) {
 
 /* enquiry form: send it from the page, and keep email as the way out if that fails */
 {
-const TO = 'rajyesnt1@gmail.com', WHERE = 'https://trail-trust-travel.netlify.app/enquiry';
+const TO = 'rajyesnt1@gmail.com', WHERE = '/enquiry';
 document.addEventListener('submit', async e => {
   const f = e.target;
   if (!f.matches('.enquiry')) return;
