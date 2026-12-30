@@ -104,7 +104,6 @@ const setSize = n => { B.group = Math.max(1, Math.min(20, Math.round(n) || 1)); 
 size.addEventListener('change', () => setSize(+size.value)); $('#bk-less').onclick = () => setSize(B.group - 1); $('#bk-more').onclick = () => setSize(B.group + 1);
 function faults() {
   const out = [];
-  if (trek()?.slug === 'manaslu-circuit' && B.group < 2) out.push(['group', 'The Manaslu permit needs at least two trekkers. If you\'re on your own, ask us and we\'ll see if you can join someone.']);
   if (B.name.trim().length < 2) out.push(['name', 'Write your name so we know who we\'re answering.']);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(B.email.trim())) out.push(['email', 'Check your email address. We send the quote there.']);
   return out;
