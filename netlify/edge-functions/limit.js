@@ -2,6 +2,7 @@
    Without this, one computer downloading the pictures over and over could use up the month's hosting and take the site offline.
    Forms may only be sent to /enquiry, where they are checked. If this file ever fails, the pages are still served. */
 import { CRM, crm } from '../lib/crm.js';
+import { testShop } from '../lib/test-shop.js';
 
 const SITE = 'https://www.rajeshtiwari.com.np';
 
@@ -12,6 +13,7 @@ export default (request, context) => {
   const list = url.pathname.startsWith('/crm-app');
   if (url.hostname === CRM || ((list || url.pathname.startsWith('/__/')) && /^deploy-preview-\d+--/.test(url.hostname))) return crm(request, context);
   if (list) return new Response('Not found.\n', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+  if (/^\/test-shop(\/|$)/.test(url.pathname)) return testShop(request, context);
   if (request.method === 'GET' || request.method === 'HEAD') return;
   if (/^\/enquiry(\.html|\/)?$/.test(url.pathname)) return;
   return new Response('Not allowed.\n', { status: 405, headers: { Allow: 'GET, HEAD', 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
