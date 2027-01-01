@@ -69,7 +69,7 @@ if (!$('.contact__details') && !$('.book')) {
   wrap.innerHTML = `<div class="ask" id="ask" aria-labelledby="ask-t">
     <div class="ask__body" inert tabindex="-1">
       <div class="ask__grab"><p class="ask__title" id="ask-t"></p>
-      <p class="ask__text">Someone in our Lakeside office reads every enquiry, 8 am to 7 pm Nepal time.</p></div>
+      <p class="ask__text">We read every enquiry and answer by email within two days.</p></div>
       <a class="ask__opt" href="${form ? '#enquiry' : '/contact'}"><span>Fill in the enquiry form</span>${svg('M5 12h14M13 6l6 6-6 6').replace('<svg', '<svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"')}</a>
       <div class="copy-row ask__mail"><a href="mailto:${EMAIL}">${EMAIL}</a></div>
       <div class="ask__foot"></div>

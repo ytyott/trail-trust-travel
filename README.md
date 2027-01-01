@@ -40,7 +40,3 @@ Netlify publishes every push to `main`, so collect changes and push them togethe
 - Signing in and the storage are Firebase (Google), free plan. `crm-app/config.js` says which project; those values are public by design. Who may read or change customers is decided by the rules in Firebase, not by the page.
 - `crm-app/cloud.js` is a built file. Its source and the rules are kept outside this repository.
 - Every form that passes the check in `enquiry.js` is also added to the list by `netlify/lib/intake.js`. It needs `CRM_KEY` in Netlify's environment variables. Without it the form still works and the email still arrives. Never put that key in this repository.
-
-## Payment test
-
-`test-shop/` is a built copy of the test shop from the booking platform (`npm run shop` there). It is served at `/test-shop/` with its own policy from `netlify/lib/test-shop.js`, is not linked anywhere and not indexed. Remove it before real payments go live.
