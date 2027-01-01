@@ -1,5 +1,5 @@
 /* The page of the test shop. Every price and every state comes from the service in engine.js; this file only shows it. */
-const SIZES = {"engine.js":643071,"postgres.txt":4569356,"postgres-init.txt":175952,"postgres-files.txt":2869628,"postgres-gist.txt":31364};
+const SIZES = {"engine.js":657410,"postgres.txt":4569356,"postgres-init.txt":175952,"postgres-files.txt":2869628,"postgres-gist.txt":31364};
 const $ = id => document.getElementById(id);
 function el(tag, props = {}, ...kids) { const e = document.createElement(tag); for (const [k, v] of Object.entries(props)) { if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e[k] = v; } e.append(...kids.filter(x => x != null)); return e; }
 const day = s => new Date(s.slice(0, 10) + 'T00:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }), short = s => new Date(s.slice(0, 10) + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
