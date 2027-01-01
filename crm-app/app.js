@@ -12,7 +12,7 @@ const merge = (a, b) => { const o = { ...a }; for (const k in b) o[k] = plain(b[
 const today = () => dayOf(new Date()), stamp = () => new Date().toISOString();
 const store = { get(k) { try { return localStorage.getItem(k) } catch { return null } }, set(k, v) { try { localStorage.setItem(k, v) } catch {} } };
 
-const S = { tab: 'today', demo: false, q: '', trek: '', closed: false, cq: '', from: 'year', open: '' };
+const S = { more: {}, tab: 'today', demo: false, q: '', trek: '', closed: false, cq: '', from: 'year', open: '' };
 let C = null;                                   // the email being written: {id, tpl, subject, body, gaps, sent}
 let db, files, me = '', custom = {}, hasSettings = false, demo = new Map();
 const base = new Map(), sent = new Map(), over = new Map(), tries = new Map(), ok = { list: false };
@@ -83,6 +83,8 @@ function put(el, markup) {
   if (sc) el.querySelector('.board')?.scrollTo(sc, 0);
   if (k) [...el.querySelectorAll('[data-k]')].find(x => x.dataset.k === k)?.focus({ preventScroll: true });
 }
+/* while someone types, wait for a short pause before searching the whole list again */
+let pause = 0; const typed = f => e => { const v = e.target.value; clearTimeout(pause); pause = setTimeout(() => { f(v); S.more = {}; draw(); }, 150); };
 function draw() { if (!queued) queued = setTimeout(() => { queued = 0; if (!dragging) render(); }); }
 const tile = d => h`<span class="date"><b class="n">${asDate(d).getDate()}</b><small>${MON[asDate(d).getMonth()]}</small></span>`;
 const trekName = r => trekOf(r.trek)?.name || r.asked || 'No trek chosen';
@@ -102,6 +104,12 @@ function render() {
   if (S.open) paintOne();
 }
 const loaded = () => S.demo || ok.list || ok.shown;
+/* gray shapes in the form of the page, while the list is on its way */
+const bar = (w, tall) => h`<i style="width:${w}%${tall ? ';height:' + tall + 'px' : ''}"></i>`, times = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+const waiting = what => h`<div class="sk" aria-hidden="true">${what === 'board' ? h`<div class="board">${times(5, c => h`<section class="col"><header>${bar(50, 18)}</header>${times(c < 2 ? 3 : 2, () => h`<div class="card">${bar(70, 16)}${bar(90)}${bar(45)}</div>`)}</section>`)}</div>`
+  : what === 'figs' ? h`<div class="figs">${times(4, () => h`<div>${bar(60)}${bar(80, 28)}${bar(45)}</div>`)}</div>${bar(100, 200)}` : times(6, () => h`<div class="sk-row">${bar(38, 16)}${bar(72)}</div>`)}</div>`;
+const PAGE = { card: 30, customer: 50 };            // how many at first, and how many each press of "Show more" adds
+const moreButton = (id, all, step) => { const left = all - (S.more[id] || step); return left > 0 ? h`<button class="more" data-act="more" data-id="${id}" data-step="${step}" data-k="more-${id}">Show ${Math.min(left, step)} more of ${left}</button>` : ''; };
 const empty = () => h`<div class="none"><h2>No enquiries yet</h2><p>When someone sends the form or a booking request on your website, it appears here by itself. You also still get the email.</p>
   <div class="row"><button data-act="add" data-k="add">Add one by hand</button><button class="plain" data-act="examples" data-k="ex">Look around with example customers</button></div></div>`;
 
@@ -109,7 +117,7 @@ function vToday(recs) {
   const n = id => recs.filter(r => r.stage === id), T = today();
   put($('#t-stops'), h`${STAGES.map(s => { const l = n(s.id), v = s.id === 'quoted' || s.id === 'booked' ? l.reduce((a, r) => a + money(r).total, 0) : 0;
     return h`<button data-act="stage" data-id="${s.id}" data-k="${s.id}"><b class="n">${loaded() ? l.length : '-'}</b>${s.name}<i>${v ? usd(v) : '\u00a0'}</i></button>`; })}`);
-  if (!loaded()) return;
+  if (!loaded()) { put($('#t-body'), waiting('rows')); return; }
   const list = tasks(recs), due = list.filter(t => t.level < 2), soon = list.filter(t => t.level === 2), lateN = due.filter(t => !t.level).length;
   $('#t-title').textContent = !recs.length ? 'Ready for your first enquiry' : due.length ? count(due.length, 'thing') + ' to do today' : 'Nothing to do today';
   $('#t-sub').textContent = !recs.length ? '' : lateN ? (lateN === 1 ? 'One is late.' : lateN + ' are late.') : due.length ? '' : soon.length ? 'The next ones are listed below.' : 'Everyone has an answer.';
@@ -135,9 +143,10 @@ function vToday(recs) {
     <section><h2>Money</h2><dl class="sum"><dt>Waiting for an answer on quotes</dt><dd class="n">${usd(N.quoted)}</dd><dt>Still to collect on bookings</dt><dd class="n">${usd(N.due)}</dd><dt>Received this year</dt><dd class="n">${usd(N.received)}</dd></dl></section></div></div>`);
 }
 
-const found = (r, q) => !q || norm([r.name, r.email, r.phone, r.country, r.ref, r.message, r.dates, r.guide, trekName(r), ...(r.notes || []).map(n => n.x)].join(' ')).includes(norm(q)) || String(r.email || '').toLowerCase().includes(q.toLowerCase().trim());
+const texts = new WeakMap(), textOf = r => { let t = texts.get(r); if (t === undefined) texts.set(r, t = norm([r.name, r.email, r.phone, r.country, r.ref, r.message, r.dates, r.guide, trekName(r), ...(r.notes || []).map(n => n.x)].join(' '))); return t; };
+const found = (r, q) => !q || textOf(r).includes(norm(q)) || String(r.email || '').toLowerCase().includes(q.toLowerCase().trim());
 function vBoard(recs) {
-  if (!loaded()) return;
+  if (!loaded()) { put($('#e-body'), waiting('board')); return; }
   if (!recs.length) { put($('#e-body'), empty()); return; }
   const list = recs.filter(r => found(r, S.q) && (!S.trek || r.trek === S.trek)), T = today();
   const cols = S.closed || (S.q && list.some(r => r.stage === 'closed')) ? [...STAGES, CLOSED] : STAGES;
@@ -148,12 +157,12 @@ function vBoard(recs) {
     return h`<button class="card" draggable="true" data-act="open" data-id="${r.id}" data-k="${r.id}"><strong>${r.name || r.email || 'No name'}</strong>${r.booking && r.stage === 'new' ? h`<span class="good">Wants to book</span><br>` : ''}${short(r)}${pax(r) ? ', ' + pax(r) : ''}<br><span class="soft">${isDay(r.start) ? 'Starts ' + showDay(r.start) : r.dates || 'No dates yet'}</span>
       <span class="foot">${foot}${m.total && r.stage !== 'new' && r.stage !== 'booked' ? h`<span class="n">${usd(m.total)}</span>` : ''}</span></button>`; };
   put($('#e-body'), h`${S.q || S.trek ? h`<p style="margin-bottom:12px">${count(list.length, 'enquiry', 'enquiries')} found</p>` : ''}<div class="board">${cols.map(s => { const l = list.filter(r => r.stage === s.id).sort((a, b) => String(order[s.id](a) || '').localeCompare(String(order[s.id](b) || '')) * (s.id === 'done' || s.id === 'closed' ? -1 : 1));
-    return h`<section class="col" data-stage="${s.id}" aria-label="${s.name}"><header><h2>${s.name}</h2><span class="n">${l.length}</span></header><p>${s.hint}</p>${l.slice(0, 60).map(card)}${l.length > 60 ? h`<p class="soft">Search to find the other ${l.length - 60}.</p>` : ''}</section>`; })}</div>
+    return h`<section class="col" data-stage="${s.id}" aria-label="${s.name}"><header><h2>${s.name}</h2><span class="n">${l.length}</span></header><p>${s.hint}</p>${l.slice(0, S.more[s.id] || PAGE.card).map(card)}${moreButton(s.id, l.length, PAGE.card)}</section>`; })}</div>
     <p class="soft info drag-tip">Drag a card to another column to move it, or open it and press the stage.</p>`);
 }
 
 function vTreks(recs) {
-  if (!loaded()) return;
+  if (!loaded()) { put($('#k-body'), waiting('rows')); return; }
   const T = today(), from = addDays(T, -7), DAYS = 98, x = d => Math.max(0, Math.min(100, daysBetween(from, d) / DAYS * 100));
   const booked = recs.filter(r => r.stage === 'booked'), dated = booked.filter(r => isDay(r.start)).sort((a, b) => a.start.localeCompare(b.start)), undated = booked.filter(r => !isDay(r.start));
   const maybe = recs.filter(r => r.stage === 'quoted' && isDay(r.start) && endDay(r) >= T).sort((a, b) => a.start.localeCompare(b.start));
@@ -169,14 +178,15 @@ function vTreks(recs) {
 }
 
 function vCustomers(recs) {
-  if (!loaded()) return;
+  if (!loaded()) { put($('#c-body'), waiting('rows')); return; }
   const list = customers(recs), hit = list.filter(c => c.list.some(r => found(r, S.cq)));
   if (!list.length) { put($('#c-body'), empty()); return; }
-  put($('#c-body'), hit.length ? h`<table><thead><tr><th scope="col">Customer</th><th scope="col">Enquiries</th><th scope="col">Treks</th><th scope="col">Paid</th></tr></thead><tbody>${hit.slice(0, 300).map(c => h`<tr><td><button data-act="open" data-id="${c.last.id}" data-k="${c.key}">${c.last.name || c.last.email}<span>${[c.last.country, short(c.last) + ', ' + stageName(c.last.stage).toLowerCase()].filter(Boolean).join('. ')}</span></button></td><td class="n">${c.list.length}</td><td class="n">${c.treks}</td><td class="n">${usd(c.paid)}</td></tr>`)}</tbody></table>${hit.length > 300 ? h`<p class="soft info">Showing the latest 300 of ${hit.length}. Search to find the others.</p>` : ''}` : h`<p>Nobody matches “${S.cq}”.</p>`);
+  put($('#c-body'), hit.length ? h`<table><thead><tr><th scope="col">Customer</th><th scope="col">Enquiries</th><th scope="col">Treks</th><th scope="col">Paid</th></tr></thead><tbody>${hit.slice(0, S.more.customers || PAGE.customer).map(c => h`<tr><td><button data-act="open" data-id="${c.last.id}" data-k="${c.key}">${c.last.name || c.last.email}<span>${[c.last.country, short(c.last) + ', ' + stageName(c.last.stage).toLowerCase()].filter(Boolean).join('. ')}</span></button></td><td class="n">${c.list.length}</td><td class="n">${c.treks}</td><td class="n">${usd(c.paid)}</td></tr>`)}</tbody></table>${moreButton('customers', hit.length, PAGE.customer)}` : h`<p>Nobody matches “${S.cq}”.</p>`);
 }
 
 function vNumbers(recs) {
-  if (!loaded()) return;
+  vSpeed();
+  if (!loaded()) { put($('#n-body'), waiting('figs')); return; }
   if (!recs.length) { put($('#n-body'), empty()); return; }
   const T = today(), from = S.from === 'year' ? T.slice(0, 4) + '-01-01' : S.from === '12' ? dayOf(new Date(new Date().getFullYear(), new Date().getMonth() - 11, 1)) : '';
   const N = numbers(recs, from), top = Math.max(1, ...N.months.map(m => m.n)), pct = N.asked ? Math.round(N.won / N.asked * 100) : 0;
@@ -185,6 +195,23 @@ function vNumbers(recs) {
     <h2>Enquiries each month</h2><p class="soft info" style="margin:4px 0 12px"><span class="key"></span>Asked<span class="key w"></span>Booked</p>
     <div class="cols" role="img" aria-label="${N.months.map(m => m.name + ' ' + m.year + ': ' + m.n + ' asked, ' + m.won + ' booked').join('. ')}">${N.months.map(m => h`<div>${m.n || ''}<u style="height:${m.n / top * 86}%"><s style="height:${m.n ? m.won / m.n * 100 : 0}%"></s></u></div>`)}</div><div class="under" aria-hidden="true">${N.months.map((m, i) => h`<span>${N.months.length > 12 && i % 3 ? '' : m.name}</span>`)}</div>
     <div class="trio"><section><h2>By trek</h2>${bars(N.treks)}</section><section><h2>Where they came from</h2>${bars(N.sources)}</section>${N.reasons.length ? h`<section><h2>Why enquiries were closed</h2>${bars(N.reasons.map(r => ({ ...r, won: 0 })))}</section>` : ''}</div>`);
+}
+
+/* how fast the website opens for visitors: read once, when you open Numbers; never in the examples */
+let speedAsked = false, speedDocs = [];
+async function askSpeed() {
+  if (speedAsked || !db || S.demo) return; speedAsked = true;
+  const now = new Date(), months = [0, 1].map(back => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - back, 15)).toISOString().slice(0, 7));
+  speedDocs = (await Promise.all(months.map(m => db.doc('settings/speed-' + m).get().then(x => x.exists ? x.data() : null, () => null)))).filter(Boolean);
+  if (S.tab === 'numbers') vSpeed();
+}
+function vSpeed() {
+  askSpeed();
+  const V = S.demo ? null : websiteSpeed(speedDocs); if (!V) { put($('#n-speed'), ''); return; }
+  const kind = (d, name) => !d ? '' : h`<div><dt>${name}</dt><dd class="n">${d.show}<small>until the page shows${d.react ? h`<br>${d.react} to answer a tap` : ''}${d.jump ? h`<br>${d.jump}` : ''}</small></dd></div>`, cell = d => h`<td class="n ${d?.slow ? 'late' : ''}">${d?.show || '-'}</td>`;
+  put($('#n-speed'), h`<h2>How fast your website opens</h2><p class="soft info" style="margin:4px 0 12px">Timed on real visits, this month and last month. 3 out of 4 visits were at least this fast. Up to 2.5 seconds is good, slower is red.</p>
+    <dl class="figs">${kind(V.phone, 'Phones')}${kind(V.computer, 'Computers')}</dl>
+    <table><thead><tr><th scope="col">Page</th><th scope="col">Phones</th><th scope="col">Computers</th><th scope="col">Visits timed</th></tr></thead><tbody>${V.pages.map(p => h`<tr><td>${p.name}</td>${cell(p.phone)}${cell(p.computer)}<td class="n">${p.n}</td></tr>`)}</tbody></table>`);
 }
 
 /* ---------- one enquiry ---------- */
@@ -297,6 +324,7 @@ function openSettings() {
 
 /* ---------- clicks and typing ---------- */
 const act = {
+  more: b => { const id = b.dataset.id, step = +b.dataset.step; S.more[id] = (S.more[id] || step) + step; render(); },
   open: b => openOne(b.dataset.id), write: b => openOne(b.dataset.id, b.dataset.tpl || ''), add: () => $('#b-add').click(), out: () => window.cloud.signOut(),
   stage: b => { go('enquiries'); setTimeout(() => $(`.col[data-stage="${b.dataset.id}"]`)?.scrollIntoView({ inline: 'start', block: 'nearest' }), 30); },
   examples: () => { demo = new Map(examples().map(r => [r.id, r])); S.demo = true; $('#set').close(); go('today'); },
@@ -326,8 +354,8 @@ function bind() {
   $('#b-leave').onclick = () => { S.demo = false; demo.clear(); go('today'); };
   $('#b-csv').onclick = async () => { try { files.save('trail-trust-customers-' + today() + '.csv', csv(all())); } catch { toast("The file couldn't be saved here. Try again in a browser on a computer."); } };
   $('#toast button').onclick = () => { $('#toast').hidden = true; undo?.(); undo = null; };
-  $('#q').oninput = e => { S.q = e.target.value; draw(); }; $('#c-q').oninput = e => { S.cq = e.target.value; draw(); };
-  $('#q-trek').onchange = e => { S.trek = e.target.value; draw(); }; $('#q-closed').onchange = e => { S.closed = e.target.checked; draw(); }; $('#n-from').onchange = e => { S.from = e.target.value; draw(); };
+  $('#q').oninput = typed(v => { S.q = v; }); $('#c-q').oninput = typed(v => { S.cq = v; });
+  $('#q-trek').onchange = e => { S.trek = e.target.value; S.more = {}; draw(); }; $('#q-closed').onchange = e => { S.closed = e.target.checked; draw(); }; $('#n-from').onchange = e => { S.from = e.target.value; draw(); };
   $('#one').addEventListener('change', e => {
     const f = e.target.dataset.f, k = e.target.dataset.check;
     if (k) save(S.open, { checks: { [k]: e.target.checked } });

@@ -12,20 +12,13 @@
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 html,body{background:var(--glacier);color:var(--slate)}
-.route,.route__stage,.notice,.form-alert,.form-done,.field input,.field select,.field textarea,.seg__track{background-color:var(--panel);color:var(--slate)}
+.route,.route__stage,.notice,.field input,.field select,.field textarea,.seg__track{background-color:var(--panel);color:var(--slate)}
 .field input,.field select,.field textarea,.seg__track{border-color:light-dark(rgb(19 32 41/.35),rgb(223 230 235/.35))}
 .seg__track{box-shadow:inset 0 0 0 1.5px light-dark(rgb(19 32 41/.35),rgb(223 230 235/.35))}
-.skyline__far{fill:light-dark(#c2ccd3,#26333d)}
-.skyline__mid{fill:light-dark(#4b5a64,#33424d)}
-.skyline__near{fill:light-dark(#14232e,#0b1217)}
-.skyline__clouds [fill="#8c9ba5"]{fill:light-dark(#8c9ba5,#1b262e)}
-.skyline__clouds [fill="#f6f9fa"]{fill:light-dark(#f6f9fa,#3d4c57)}
-.skyline__clouds [fill="#ffffff"]{fill:light-dark(#fff,#4b5a64)}
 .wordmark__mark [fill="#132029"]{fill:var(--slate)}
 .wordmark__mark [fill="#edf1f4"]{fill:var(--glacier)}
 .cta{background:light-dark(#132029,#0b1217);color:var(--snow)}
 .statement__facts .mono,.cta__alt{color:var(--coral)}
-.field__error{color:var(--deep)}
 
 /* 9: text on a coloured ground takes its tint */
 .button,.copy,.seg__opt input:checked+span,.skip-link,::selection{color:var(--on-slate)}
@@ -50,7 +43,7 @@ p,li,dd,blockquote{text-align:left}
 .statement__text{line-height:1.25}
 
 /* 8: labels and buttons in sentence case */
-.button,.text-link,.nav-link,.menu-button,.skyline__name,.statement__facts .mono,.guide-teaser__more,.site-footer__h,.grade-scale__item dt,.field__label,.crumbs ol,.facts dt,.trek-photo__tag,.profile__readout-day,.day__num,.inex__h,.chapter__back,.rules .mono,.team__role,.contact__details dt,.glance dt{text-transform:none;letter-spacing:0}
+.button,.text-link,.nav-link,.menu-button,.statement__facts .mono,.guide-teaser__more,.site-footer__h,.grade-scale__item dt,.field__label,.crumbs ol,.facts dt,.trek-photo__tag,.profile__readout-day,.day__num,.inex__h,.chapter__back,.rules .mono,.contact__details dt,.glance dt{text-transform:none;letter-spacing:0}
 .facts dt,.field__label,.contact__details dt,.glance dt,.inex__h,.statement__facts .mono,.rules .mono,.site-footer__h,.day__num,.crumbs ol{font-size:.875rem}
 
 /* 2, 13: the line of text is half the button's height, and the sides get more room than the top */
@@ -64,8 +57,7 @@ p,li,dd,blockquote{text-align:left}
 .ask__btn,.ask__foot{height:3.25rem}
 .ask__btn{padding:0 1.4rem;font-size:1.125rem;line-height:1.625rem}
 .ask__opt{min-height:3.25rem;padding:.8125rem 1.25rem;font-size:1.125rem;line-height:1.625rem}
-.copy-form-note,.notice,.form-alert{padding:.75rem 1.25rem!important}
-.copy-form-note{background:light-dark(#132029,#1a2630)!important;color:var(--snow)!important}
+.notice{padding:.75rem 1.25rem!important}
 
 /* 20: the one button that matters is bigger than feels normal */
 .button--main{min-height:4.75rem;padding:1.1875rem 2.75rem;font-size:1.75rem;line-height:2.375rem}
@@ -120,3 +112,5 @@ p,li,dd,blockquote{text-align:left}
 :root{--alt-h:0px}
 /* the last line of the footer stays clear of the "Ask a question" button */
 body:has(.ask-wrap) .site-footer{padding-bottom:5.5rem}
+/* photos come in two formats; the wrapper itself takes no space */
+.pic{display:contents}.pic source{display:none}

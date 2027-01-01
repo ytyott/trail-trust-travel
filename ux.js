@@ -181,7 +181,7 @@ if (!still.matches && !seen.includes(here)) {
   const reveal = new IntersectionObserver(all => {
     for (const x of all) if (x.isIntersecting) {
       const el = x.target; reveal.unobserve(el);
-      if (el.matches('.trek-photo__frame')) { wipe(el, 'inset(0 0 100% 0)', 700); el.firstElementChild?.animate([{ scale: 1.12 }, { scale: 1 }], { duration: 900, easing: 'cubic-bezier(.16,1,.3,1)' }) }
+      if (el.matches('.trek-photo__frame')) { wipe(el, 'inset(0 0 100% 0)', 700); el.querySelector('img')?.animate([{ scale: 1.12 }, { scale: 1 }], { duration: 900, easing: 'cubic-bezier(.16,1,.3,1)' }) }
       else wipe(el, 'inset(0 0 100% 0)', 480);
     }
   });
@@ -301,4 +301,24 @@ document.addEventListener('submit', async e => {
   note.focus({ preventScroll: true });
   if (note.getBoundingClientRect().bottom > innerHeight - 80) note.scrollIntoView({ block: 'center', behavior: 'smooth' });
 }, true);
+}
+
+/* ---------- how fast the page really was ----------
+   No cookie, name or address: when someone leaves, one small message says what kind of page it was, phone or computer, and three
+   times: until the largest part showed, the slowest answer to a tap, and how much the page jumped. netlify/lib/speed.js counts them. */
+if (location.hostname === 'www.rajeshtiwari.com.np' && navigator.sendBeacon && window.PerformanceObserver && document.visibilityState === 'visible' && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1') {
+  const p = location.pathname.replace(/\.html$|\/$/, ''), one = p.split('/')[1] || '';
+  const page = !p || p === '/index' ? 'home' : /^\/(treks|journal|pokhara)\/./.test(p) ? { treks: 'trek', journal: 'article', pokhara: 'place' }[one] : ['treks', 'book', 'journal', 'guide', 'search'].includes(one) ? one : 'other';
+  let show, react, jump = 0, run = 0, first = 0, before = 0, sent = false;
+  const see = (type, f, more) => { try { new PerformanceObserver(l => l.getEntries().forEach(f)).observe({ type, buffered: true, ...more }); return true } catch { return false } };
+  const shift = PerformanceObserver.supportedEntryTypes?.includes('layout-shift');
+  see('largest-contentful-paint', e => { show = e.startTime });
+  see('event', e => { if (e.interactionId) react = Math.max(react || 0, e.duration) }, { durationThreshold: 40 });
+  /* jumps close together count as one, and the worst group counts */
+  see('layout-shift', e => { if (e.hadRecentInput) return; if (e.startTime - before > 1000 || e.startTime - first > 5000) { run = 0; first = e.startTime } before = e.startTime; run += e.value; jump = Math.max(jump, run) });
+  const send = () => {
+    if (sent || !show) return; sent = true;
+    navigator.sendBeacon('/speed', JSON.stringify({ page, phone: matchMedia('(max-width:767px)').matches, show: Math.round(show), ...(react && { react: Math.round(react) }), ...(shift && { jump: Math.round(jump * 1000) }) }));
+  };
+  addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') send() }); addEventListener('pagehide', send);
 }

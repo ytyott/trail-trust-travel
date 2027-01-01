@@ -46,7 +46,7 @@ function word(t, s) {
 /* ---- step 1 ---- */
 const list = $('#bk-list');
 /* the page already holds this list, so nothing jumps while it loads; it is only rewritten when the data block says something else */
-const rows = TREKS.map(t => `<label class="bk-trek" data-days="${t.days}"><input type="radio" name="bk-trek" value="${t.slug}"><img src="/photos/thumb/${t.slug}.webp" width="480" height="360" alt="" loading="lazy" decoding="async"><span class="bk-trek__in"><strong>${esc(t.name)}</strong><span>${t.days} days, up to ${t.max.toLocaleString('en-US')} m</span><span>${esc(t.grade)}</span><span class="mono">${range(t.lo, t.hi)}</span></span></label>`).join('');
+const rows = TREKS.map(t => `<label class="bk-trek" data-days="${t.days}"><input type="radio" name="bk-trek" value="${t.slug}"><picture class="pic"><source type="image/avif" srcset="/photos/thumb/${t.slug}.avif"><img src="/photos/thumb/${t.slug}.webp" width="480" height="360" alt="" loading="lazy" decoding="async"></picture><span class="bk-trek__in"><strong>${esc(t.name)}</strong><span>${t.days} days, up to ${t.max.toLocaleString('en-US')} m</span><span>${esc(t.grade)}</span><span class="mono">${range(t.lo, t.hi)}</span></span></label>`).join('');
 if (list.innerHTML !== rows) list.innerHTML = rows;
 $('#bk-len').addEventListener('change', e => {
   const [a, b] = e.target.value.split('-').map(Number); let n = 0;

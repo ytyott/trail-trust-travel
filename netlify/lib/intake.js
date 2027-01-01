@@ -33,6 +33,18 @@ async function token(key) {
   return pass.value;
 }
 
+/* raises counters in one document by one, without reading it first; used for the speed totals */
+export async function addUp(doc, counters) {
+  const raw = globalThis.Netlify?.env.get('CRM_KEY'); if (!raw) return false;
+  try {
+    const key = JSON.parse(raw), base = `projects/${key.project_id}/databases/(default)/documents`;
+    const r = await fetch(`https://firestore.googleapis.com/v1/${base}:commit`, { method: 'POST', headers: { Authorization: 'Bearer ' + await token(key), 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(6000),
+      body: JSON.stringify({ writes: [{ update: { name: `${base}/${doc}`, fields: {} }, updateMask: { fieldPaths: [] }, updateTransforms: counters.map(fieldPath => ({ fieldPath, increment: { integerValue: '1' } })) }] }) });
+    if (!r.ok) throw new Error('adding ' + r.status);
+    return true;
+  } catch (e) { console.error('Speed not counted:', e.message); return false; }
+}
+
 export async function intake(f, slugs) {
   const raw = globalThis.Netlify?.env.get('CRM_KEY'); if (!raw) return false;
   try {

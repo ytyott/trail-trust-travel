@@ -277,4 +277,23 @@ function examples(now = new Date()) {
   ];
 }
 
-if (typeof module === 'object') module.exports = { STAGES, REASONS, SOURCES, EMAILS, matchTrek, trekOf, dayOf, addDays, daysBetween, showDay, longDay, usd, money, refund, endDay, checklist, tasks, parseForm, isEmail, compose, emailFor, csv, cell, numbers, examples, stageName, clashes, customers };
+/* Website speed. The website only counts each visit into a range; the ends of the ranges are the same as in netlify/lib/speed.js there. */
+const RANGES = { show: [500, 1000, 1500, 2000, 2500, 3000, 4000, 6000, 10000], react: [50, 100, 150, 200, 300, 500, 1000], jump: [10, 50, 100, 150, 250, 500] };
+const PAGE_KINDS = { home: 'Home page', treks: 'List of treks', trek: 'Trek pages', book: 'Booking page', journal: 'Journal', article: 'Journal articles', guide: 'Guide', place: 'Pokhara places', search: 'Search', other: 'Other pages' };
+function websiteSpeed(docs) {
+  /* 3 out of 4 visits stay under the end of this range; null is past the last end */
+  const under = (groups, k) => {
+    const c = Array(RANGES[k].length + 1).fill(0); let all = 0, s = 0;
+    for (const g of groups) c.forEach((_, i) => { const n = num(g[k]?.['r' + i]); c[i] += n; all += n; });
+    return all ? { all, end: RANGES[k][c.findIndex(x => (s += x) >= all * .75)] ?? null } : null;
+  };
+  const time = (x, k) => x.end === null ? 'over ' + RANGES[k].at(-1) / 1000 + ' s' : x.end < 1000 ? x.end + ' ms' : x.end / 1000 + ' s';
+  const sum = (device, page) => {
+    const g = docs.flatMap(d => page ? [d[device]?.[page]] : Object.values(d[device] || {})).filter(Boolean), show = under(g, 'show'), react = under(g, 'react'), jump = under(g, 'jump');
+    return show && { n: show.all, show: time(show, 'show'), slow: show.end === null || show.end > 2500, react: react ? time(react, 'react') : '', jump: !jump ? '' : jump.end !== null && jump.end <= 100 ? 'The page stays still' : 'The page jumps while it loads' };
+  };
+  const pages = Object.keys(PAGE_KINDS).map(k => ({ name: PAGE_KINDS[k], phone: sum('phone', k), computer: sum('computer', k) })).map(p => ({ ...p, n: (p.phone?.n || 0) + (p.computer?.n || 0) })).filter(p => p.n).sort((a, b) => b.n - a.n);
+  return pages.length ? { phone: sum('phone'), computer: sum('computer'), pages } : null;
+}
+
+if (typeof module === 'object') module.exports = { websiteSpeed, RANGES, STAGES, REASONS, SOURCES, EMAILS, matchTrek, trekOf, dayOf, addDays, daysBetween, showDay, longDay, usd, money, refund, endDay, checklist, tasks, parseForm, isEmail, compose, emailFor, csv, cell, numbers, examples, stageName, clashes, customers };

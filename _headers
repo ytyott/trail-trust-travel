@@ -1,5 +1,6 @@
 # One set of rules for every address, so a new page is covered from the start.
 # Journal articles show Google ads and get their own content policy from netlify/edge-functions/journal.js.
+# build.mjs adds the lines that let browsers keep our own styles and scripts.
 # If the small menu script inside the pages, or a <style> block in book.html or index.html, changes, its sha256 value here must change too.
 /*
   X-Content-Type-Options: nosniff
@@ -14,7 +15,7 @@
   Cache-Control: public, max-age=31536000, immutable
 
 /photos/*
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=2592000
 
 /range/*
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=2592000

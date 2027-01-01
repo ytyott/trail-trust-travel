@@ -1,6 +1,8 @@
 # Trail Trust Travel
 
-The website at https://www.rajeshtiwari.com.np: plain HTML, CSS and JavaScript, no build step.
+The website at https://www.rajeshtiwari.com.np: plain HTML, CSS and JavaScript. Nothing has to be installed.
+
+Netlify runs `node build.mjs` before every publish. It copies the website's files into `_site` and gives every style and script an address that changes with its content, so browsers can keep them for a year. A new top-level file or folder has to be added to the list in `build.mjs`.
 
 Netlify publishes every push to `main`, so collect changes and push them together. Pull requests get their own preview to test on.
 
@@ -9,6 +11,12 @@ Netlify publishes every push to `main`, so collect changes and push them togethe
 - `_redirects`: the enquiry form address and redirects.
 - `enquiry.html`: tells Netlify about the enquiry form. Don't delete it.
 - `vercel.json`: the same headers for Vercel, the previous host. The checks in `netlify/edge-functions` don't run there. It also sends every `vercel.app` address to the real site. Keep the Vercel account, because it holds the domain's DNS.
+
+## Speed
+
+- Photos come as `.avif` (small) with a `.webp` next to it for older browsers, inside `<picture class="pic">`. Browsers keep photos for 30 days, so give a changed photo a new name.
+- `next/static/media/archivo-2.woff2` and the other fonts ending in `-2` hold only the weights and widths the site uses: 400 to 800, and normal to wide. Every page asks for the main one first.
+- `ux.js` times how fast each page opens and sends three numbers to `/speed` when the visitor leaves. `netlify/lib/speed.js` adds them to this month's totals in Firebase (`settings/speed-2027-01`), without cookies or anything about the visitor. The customer list shows them under Numbers. The ranges there and in `crm-app/logic.js` must stay the same.
 
 ## Booking page
 
