@@ -15,7 +15,7 @@ Netlify publishes every push to `main`, so collect changes and push them togethe
 ## Speed
 
 - Photos come as `.avif` (small) with a `.webp` next to it for older browsers, inside `<picture class="pic">`. Browsers keep photos for 30 days, so give a changed photo a new name.
-- `next/static/media/archivo-2.woff2` and the other fonts ending in `-2` hold only the weights and widths the site uses: 400 to 800, and normal to wide. Every page asks for the main one first.
+- `next/static/media/archivo-2.woff2` and the other fonts ending in `-2` hold only the weights and widths the site uses: 400 to 800, and normal to wide. Until they arrive, `base.css` shows Arial or Roboto at the same width, so the text doesn't move.
 - `ux.js` times how fast each page opens and sends three numbers to `/speed` when the visitor leaves. `netlify/lib/speed.js` adds them to this month's totals in Firebase (`settings/speed-2027-01`), without cookies or anything about the visitor. The customer list shows them under Numbers. The ranges there and in `crm-app/logic.js` must stay the same.
 
 ## Booking page

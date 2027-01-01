@@ -10,7 +10,7 @@ const OUT = '_site';
 const ROOT = readdirSync('.').filter(f => /\.(html|css)$/.test(f));
 const COPY = [...ROOT, 'ux.js', 'book.js', 'range.js', 'search.js', 'search.json', 'book.webmanifest', 'sitemap.xml', 'robots.txt', 'ads.txt', 'icon.svg', 'share.jpg', '_headers', '_redirects',
   'range', 'icons', 'journal', 'next', 'photos', 'pokhara', 'treks', '.well-known', 'crm-app', 'test-shop'];
-rmSync(OUT, { recursive: true, force: true }); mkdirSync(OUT);
+rmSync(OUT, { recursive: true, force: true }); mkdirSync(OUT, { recursive: true });
 for (const f of COPY) cpSync(f, join(OUT, f), { recursive: true });
 
 const at = f => join(OUT, f), read = f => readFileSync(at(f), 'utf8');
