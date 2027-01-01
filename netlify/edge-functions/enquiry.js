@@ -19,6 +19,7 @@ const TREKS = {
 };
 const NAMES = new Set(Object.values(TREKS));
 const MAX_BYTES = 24000;
+export const POLICY = '1 January 2027'; // the date on /privacy; change both together
 
 const say = (status, text) => new Response(text + '\n', { status, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
 
@@ -28,10 +29,12 @@ const line = s => clean(s).replace(/\s+/g, ' ');
 
 /* gives back the checked fields, or the name of the first one that is wrong */
 export function check(form) {
-  const known = ['form-name', 'subject', 'name', 'email', 'trek', 'group', 'dates', 'message', 'website'];
+  const known = ['form-name', 'subject', 'name', 'email', 'trek', 'group', 'dates', 'message', 'website', 'agree'];
   for (const k of form.keys()) if (!known.includes(k) || form.getAll(k).length > 1) return { wrong: 'fields' };
   if (form.get('form-name') !== 'trek-enquiry') return { wrong: 'form' };
   if (clean(form.get('website'))) return { bot: true };
+
+  if (form.get('agree') !== 'yes') return { wrong: 'box about your details' };
 
   const name = line(line(form.get('name')).replace(/[<>]/g, '')), email = line(form.get('email')), asked = line(form.get('trek')), dates = line(form.get('dates')), message = clean(form.get('message'));
   let group = line(form.get('group'));
@@ -47,7 +50,7 @@ export function check(form) {
   /* the subject is written here, so nobody can choose what lands in the inbox */
   const start = message.startsWith('Booking request\n') && /^Start date: (\d{1,2} [A-Z][a-z]+ \d{4})$/m.exec(message);
   const subject = start ? `Booking request: ${trek}, ${start[1]}, from ${name}` : (trek === NOT_SURE ? 'Trek enquiry' : 'Trek enquiry: ' + trek) + ' from ' + name;
-  return { fields: { 'form-name': 'trek-enquiry', subject, name, email, trek, group, dates: dates || 'not given', message, website: '' } };
+  return { fields: { 'form-name': 'trek-enquiry', subject, name, email, trek, group, dates: dates || 'not given', message, website: '', agree: 'Yes, to the privacy policy of ' + POLICY } };
 }
 
 export default async (request, context) => {

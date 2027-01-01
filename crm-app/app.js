@@ -244,7 +244,7 @@ function paintOne() {
   const t = trekOf(r.trek), m = money(r), at = STAGES.findIndex(s => s.id === r.stage), recs = all();
   for (const f of $$('#one [data-f]')) if (f !== document.activeElement && f.value !== String(r[f.dataset.f] ?? '')) f.value = r[f.dataset.f] ?? '';
   $('#o-name').textContent = r.name || r.email || 'No name';
-  $('#o-line').textContent = [trekName(r), pax(r), (r.booking ? 'Asked to book on ' : r.source === 'Website' ? 'Wrote on the website ' : 'Asked ') + showDay(dayOf(new Date(r.createdAt))), r.ref && 'Reference ' + r.ref].filter(Boolean).join('. ');
+  $('#o-line').textContent = [trekName(r), pax(r), (r.booking ? 'Asked to book on ' : r.source === 'Website' ? 'Wrote on the website ' : 'Asked ') + showDay(dayOf(new Date(r.createdAt))), r.ref && 'Reference ' + r.ref, r.agreed && 'Agreed to the privacy policy' + r.agreed.replace(/^.* of /, ' of ')].filter(Boolean).join('. ');
   put($('#o-steps'), h`${STAGES.map((s, i) => h`<button data-act="to" data-id="${s.id}" data-k="${s.id}" class="${i < at ? 'past' : ''}" aria-pressed="${i === at}">${s.name}</button>`)}`);
   const back = r.stage === 'closed' && r.bookedAt && refund(r.start, r.cancelledOn || today(), Math.min(m.paid, m.deposit || m.paid));
   put($('#o-closed'), r.stage === 'closed' ? h`<div class="box"><div class="grid"><label><span>Closed because</span><select id="o-reason" data-f="reason"><option value="">Choose a reason</option>${opts(REASONS, r.reason)}</select></label>${r.bookedAt ? h`<label><span>They cancelled on</span><input type="date" id="o-cancelledOn" data-f="cancelledOn" value="${r.cancelledOn || ''}"></label>` : ''}</div>

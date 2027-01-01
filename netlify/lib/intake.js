@@ -7,7 +7,7 @@ const real = s => { const d = new Date(s + 'T12:00:00Z'); return !isNaN(d) && d.
 /* the same fields the customer list uses for everything else */
 export function record(f, slugs, now = new Date()) {
   const at = now.toISOString(), group = parseInt(f.group, 10) || 0, slug = Object.keys(slugs).find(k => k !== 'not-sure' && slugs[k] === f.trek) || '';
-  const r = { name: f.name, email: f.email, phone: '', country: '', trek: slug, asked: slug ? f.trek : '', group, dates: f.dates === 'not given' ? '' : f.dates, message: f.message, source: 'Website', stage: 'new', createdAt: at, stageAt: at, notes: [], payments: [], checks: {} };
+  const r = { name: f.name, email: f.email, phone: '', country: '', trek: slug, asked: slug ? f.trek : '', group, dates: f.dates === 'not given' ? '' : f.dates, message: f.message, agreed: f.agree || '', source: 'Website', stage: 'new', createdAt: at, stageAt: at, notes: [], payments: [], checks: {} };
   const [top, ...rest] = f.message.split('\n\n'), lines = top.split('\n').map(l => l.trim());
   if (lines[0] !== 'Booking request') return r;
   const get = k => (lines.find(l => l.startsWith(k + ': ')) || '').slice(k.length + 2).trim(), d = /^(\d{1,2}) (\w+) (\d{4})$/.exec(get('Start date')), m = d ? MONTHS.indexOf(d[2]) + 1 : 0;

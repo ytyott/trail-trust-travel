@@ -8,7 +8,7 @@ import { join } from 'node:path';
 
 const OUT = '_site';
 const ROOT = readdirSync('.').filter(f => /\.(html|css)$/.test(f));
-const COPY = [...ROOT, 'ux.js', 'book.js', 'range.js', 'search.js', 'search.json', 'book.webmanifest', 'sitemap.xml', 'robots.txt', 'ads.txt', 'icon.svg', 'share.jpg', '_headers', '_redirects',
+const COPY = [...ROOT, 'ux.js', 'book.js', 'range.js', 'search.js', 'cookies.js', 'search.json', 'book.webmanifest', 'sitemap.xml', 'robots.txt', 'ads.txt', 'icon.svg', 'share.jpg', '_headers', '_redirects',
   'range', 'icons', 'journal', 'next', 'photos', 'pokhara', 'treks', '.well-known', 'crm-app'];
 rmSync(OUT, { recursive: true, force: true }); mkdirSync(OUT, { recursive: true });
 for (const f of COPY) cpSync(f, join(OUT, f), { recursive: true });
@@ -16,7 +16,7 @@ for (const f of COPY) cpSync(f, join(OUT, f), { recursive: true });
 const at = f => join(OUT, f), read = f => readFileSync(at(f), 'utf8');
 const stamp = f => `/${f}?v=${createHash('sha256').update(readFileSync(at(f))).digest('hex').slice(0, 8)}`;
 writeFileSync(at('search.js'), read('search.js').replace("'/search.json'", `'${stamp('search.json')}'`)); // first, because it changes search.js itself
-const files = [...ROOT.filter(f => f.endsWith('.css')), 'next/static/css/base.css', 'ux.js', 'book.js', 'range.js', 'search.js'], now = Object.fromEntries(files.map(f => ['/' + f, stamp(f)]));
+const files = [...ROOT.filter(f => f.endsWith('.css')), 'next/static/css/base.css', 'ux.js', 'book.js', 'range.js', 'search.js', 'cookies.js'], now = Object.fromEntries(files.map(f => ['/' + f, stamp(f)]));
 
 const pages = [...ROOT.filter(f => f.endsWith('.html')), ...['treks', 'journal', 'pokhara'].flatMap(d => readdirSync(d).filter(f => f.endsWith('.html')).map(f => d + '/' + f))];
 for (const p of pages) {

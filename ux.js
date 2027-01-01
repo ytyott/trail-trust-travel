@@ -172,11 +172,8 @@ if (track) {
   track.addEventListener('click', e => { if (dragged) { e.preventDefault(); dragged = false } }, true);
 }
 
-/* reveal headings and photos from behind a mask, the first time a page is opened in a visit */
-let seen = [];
-try { seen = JSON.parse(sessionStorage.getItem('tt-seen')) || [] } catch {}
-const here = location.pathname;
-if (!still.matches && !seen.includes(here)) {
+/* reveal headings and photos from behind a mask, but not again after going back or reloading. Nothing is stored for it. */
+if (!still.matches && performance.getEntriesByType('navigation')[0]?.type === 'navigate') {
   const wipe = (el, from, ms) => el.animate([{ clipPath: from, translate: '0 .6rem' }, { clipPath: 'inset(0)', translate: '0 0' }], { duration: ms, easing: 'cubic-bezier(.16,1,.3,1)' });
   const reveal = new IntersectionObserver(all => {
     for (const x of all) if (x.isIntersecting) {
@@ -186,11 +183,10 @@ if (!still.matches && !seen.includes(here)) {
     }
   });
   requestAnimationFrame(() => $$('main h2.display, .statement__text, .trek-photo__frame').forEach(el => { if (el.getBoundingClientRect().top > innerHeight) reveal.observe(el) }));
-  try { sessionStorage.setItem('tt-seen', JSON.stringify([...seen, here])) } catch {}
 }
 
 /* fetch the next page as soon as someone points at it */
-const fetched = new Set([here]);
+const fetched = new Set([location.pathname]);
 const warm = e => {
   const a = e.target.closest?.('a[href]'), h = a?.getAttribute('href').split('#')[0];
   if (!h || !/^\/[\w/-]*$/.test(h) || fetched.has(h)) return;
@@ -279,7 +275,7 @@ document.addEventListener('submit', async e => {
   let ok = false;
   try {
     const stop = new AbortController(), late = setTimeout(() => stop.abort(), 15000);
-    const r = await fetch(WHERE, { method: 'POST', body: new URLSearchParams({ 'form-name': 'trek-enquiry', subject, name: rows.Name, email: rows.email, trek, group: rows['Group size'], dates: rows.Dates, message: rows.Message, website: '' }), signal: stop.signal });
+    const r = await fetch(WHERE, { method: 'POST', body: new URLSearchParams({ 'form-name': 'trek-enquiry', subject, name: rows.Name, email: rows.email, trek, group: rows['Group size'], dates: rows.Dates, message: rows.Message, website: '', agree: f.elements.agree?.checked ? 'yes' : '' }), signal: stop.signal });
     clearTimeout(late);
     ok = r.ok;
   } catch {}
@@ -289,7 +285,7 @@ document.addEventListener('submit', async e => {
   if (ok) {
     add('strong', 'Your enquiry has been sent.');
     add('span', `We'll reply to ${rows.email}. If you don't hear from us in two days, check your spam folder or email ${TO}.`);
-    f.elements.message.value = '';
+    f.elements.message.value = ''; if (f.elements.agree) f.elements.agree.checked = false;
   } else {
     add('strong', "We couldn't send it from this page.");
     add('span', `Nothing you typed is lost. Send it from your email app instead, or write to ${TO}.`);
@@ -304,9 +300,10 @@ document.addEventListener('submit', async e => {
 }
 
 /* ---------- how fast the page really was ----------
-   No cookie, name or address: when someone leaves, one small message says what kind of page it was, phone or computer, and three
+   Not in Europe, where the rules ask for permission first. No cookie, name or address: when someone leaves, one small message says what kind of page it was, phone or computer, and three
    times: until the largest part showed, the slowest answer to a tap, and how much the page jumped. netlify/lib/speed.js counts them. */
-if (location.hostname === 'www.rajeshtiwari.com.np' && navigator.sendBeacon && window.PerformanceObserver && document.visibilityState === 'visible' && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1') {
+if (location.hostname === 'www.rajeshtiwari.com.np' && navigator.sendBeacon && window.PerformanceObserver && document.visibilityState === 'visible' && !navigator.globalPrivacyControl && navigator.doNotTrack !== '1'
+  && !/^Europe\/|^Arctic\/|^Atlantic\/(Reykjavik|Canary|Madeira|Azores|Faroe|Faeroe)$|^Asia\/(Nicosia|Famagusta)$|^Africa\/Ceuta$/.test(Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/')) {
   const p = location.pathname.replace(/\.html$|\/$/, ''), one = p.split('/')[1] || '';
   const page = !p || p === '/index' ? 'home' : /^\/(treks|journal|pokhara)\/./.test(p) ? { treks: 'trek', journal: 'article', pokhara: 'place' }[one] : ['treks', 'book', 'journal', 'guide', 'search'].includes(one) ? one : 'other';
   let show, react, jump = 0, run = 0, first = 0, before = 0, sent = false;

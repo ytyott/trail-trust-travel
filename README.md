@@ -7,16 +7,25 @@ Netlify runs `node build.mjs` before every publish. It copies the website's file
 Netlify publishes every push to `main`, so collect changes and push them together. Pull requests get their own preview to test on.
 
 - `_headers`: security headers and caching, one set for every address. If the small menu script inside the pages changes, or a `<style>` block in `book.html` or `index.html`, its `sha256` value there must change too. Don't use `style=""` attributes or `onclick`: the policy blocks them.
-- `netlify/edge-functions`: small checks that run on the server. `enquiry.js` checks every form and limits how often one visitor can send it, `limit.js` limits how much one visitor can download, `journal.js` gives the ad script on journal articles a new code on each view.
+- `netlify/edge-functions`: small checks that run on the server. `enquiry.js` checks every form and limits how often one visitor can send it, `limit.js` limits how much one visitor can download, `journal.js` gives the ad script on journal articles a new code on each view, and leaves the ad script out for visitors in Europe, for browsers that ask not to be tracked, and for people who turned ad cookies off on `/cookies`.
 - `_redirects`: the enquiry form address and redirects.
 - `enquiry.html`: tells Netlify about the enquiry form. Don't delete it.
 - `vercel.json`: the same headers for Vercel, the previous host. The checks in `netlify/edge-functions` don't run there. It also sends every `vercel.app` address to the real site. Keep the Vercel account, because it holds the domain's DNS.
+
+## Privacy and terms
+
+- `/privacy`, `/terms`, `/cookies` and `/credits` are ordinary pages. If you change what the site collects, stores or loads, change the text there too, and the date at the top.
+- Google's ad code isn't sent to visitors in Europe, because Google wants a certified consent message there. To show ads in Europe: switch on the European message in AdSense (Privacy & messaging), set `EUROPE_MESSAGE` to `true` in `netlify/edge-functions/journal.js`, and change the text on `/cookies` and `/privacy`.
+- The forms have a box people must tick. `enquiry.js` refuses a form without it and writes the date of the privacy policy next to the answer. When the policy changes, change `POLICY` there too.
+- The site may only keep something in a visitor's browser if they asked for it. `ttt-book`, `ttt-requests` and `ttt-ads` are listed on `/cookies`. Add anything new there.
+- Every photo needs a line on `/credits` with the photographer, where it came from and the licence.
+- The terms repeat the deposit and the refund days from `/contact#booking` and `book.js`. Keep the three the same.
 
 ## Speed
 
 - Photos come as `.avif` (small) with a `.webp` next to it for older browsers, inside `<picture class="pic">`. Browsers keep photos for 30 days, so give a changed photo a new name.
 - `next/static/media/archivo-2.woff2` and the other fonts ending in `-2` hold only the weights and widths the site uses: 400 to 800, and normal to wide. Until they arrive, `base.css` shows Arial or Roboto at the same width, so the text doesn't move.
-- `ux.js` times how fast each page opens and sends three numbers to `/speed` when the visitor leaves. `netlify/lib/speed.js` adds them to this month's totals in Firebase (`settings/speed-2027-01`), without cookies or anything about the visitor. The customer list shows them under Numbers. The ranges there and in `crm-app/logic.js` must stay the same.
+- `ux.js` times how fast each page opens and sends three numbers to `/speed` when the visitor leaves, except in Europe. `netlify/lib/speed.js` adds them to this month's totals in Firebase (`settings/speed-2027-01`), without cookies or anything about the visitor. The customer list shows them under Numbers. The ranges there and in `crm-app/logic.js` must stay the same.
 
 ## Booking page
 

@@ -24,7 +24,7 @@ const range = (a, b) => usd(a) + ' to ' + usd(b).slice(4);
 const was = Object(read(sessionStorage, 'ttt-book', {})), text = (x, ok) => typeof x === 'string' && ok.test(x) ? x : '';
 const B = { trek: text(was.trek, /^[a-z-]{1,40}$/), start: text(was.start, /^\d{4}-\d\d-\d\d$/), flex: text(was.flex, /^[A-Za-z ,]{1,40}$/), group: Math.max(1, Math.min(20, Math.round(+was.group) || 2)), name: '', email: '', phone: '', country: '', walked: '', note: '', ref: text(was.ref, /^[A-Z2-9]{5}$/) };
 if (B.start && (B.start < FIRST || B.start > LAST)) B.start = '';
-let step = 0, view = null, busy = false, done = false;
+let step = 0, view = null, busy = false, done = false, last = null;
 const trek = () => TREKS.find(t => t.slug === B.trek), save = () => keep(sessionStorage, 'ttt-book', { trek: B.trek, start: B.start, flex: B.flex, group: B.group, ref: B.ref });
 save(); // also drops details an older version of this page kept
 const ready = n => (n < 1 || !!trek()) && (n < 2 || !!B.start) && (n < 3 || !faults().length);
@@ -169,6 +169,7 @@ const code = () => { const a = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', r = crypto.get
 const line = s => s.replace(/\s+/g, ' ').trim();
 async function send() {
   if (busy || $('#bk-website').value) return;
+  if (!$('#bk-agree').checked) { fault('agree', 'Tick this box so we may use your details to answer you.'); $('#bk-agree').focus(); return }
   busy = true; $('#bk-fail').hidden = true; paint();
   const t = trek(), ref = B.ref || (B.ref = code()); save();
   const subject = `Booking request: ${t.name}, ${say(B.start)}, from ${line(B.name)}`;
@@ -176,7 +177,7 @@ async function send() {
   let ok = false;
   try {
     const stop = new AbortController(), late = setTimeout(() => stop.abort(), 15000);
-    const r = await fetch(WHERE, { method: 'POST', signal: stop.signal, body: new URLSearchParams({ 'form-name': 'trek-enquiry', subject, name: line(B.name), email: line(B.email), trek: t.name, group: B.group, dates: say(B.start) + '. ' + B.flex, message, website: '' }) });
+    const r = await fetch(WHERE, { method: 'POST', signal: stop.signal, body: new URLSearchParams({ 'form-name': 'trek-enquiry', subject, name: line(B.name), email: line(B.email), trek: t.name, group: B.group, dates: say(B.start) + '. ' + B.flex, message, website: '', agree: 'yes' }) });
     clearTimeout(late); ok = r.ok;
   } catch {}
   busy = false;
@@ -185,7 +186,9 @@ async function send() {
     $('a', p).href = `mailto:${TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent('Name: ' + line(B.name) + '\r\nEmail: ' + line(B.email) + '\r\nTrek: ' + t.name + '\r\nGroup: ' + B.group + '\r\n\r\n' + message.replace(/\n/g, '\r\n'))}`;
     p.focus({ preventScroll: true }); p.scrollIntoView({ block: 'center' }); return;
   }
-  const mine = [{ ref, trek: t.name, start: B.start, sent: today }, ...sent()].slice(0, 5); keep(localStorage, 'ttt-requests', mine);
+  /* kept on this device only if they ask for it on the next screen */
+  last = { ref, trek: t.name, start: B.start, sent: today }; $('#bk-agree').checked = false;
+  $('#bk-keep-go').hidden = false; $('#bk-keep span').textContent = 'Then this page shows your request and its reference the next time you open it here.';
   $('#bk-done-text').textContent = `We've got your request for ${t.name}, starting ${say(B.start)}, for ${heads()}. We'll check the date and write to ${line(B.email)} within two days. If you don't hear from us, look in your spam folder or write to ${TO}.`;
   $('#bk-done-ref').textContent = ref; done = true;
   delete B.ref; B.trek = B.start = B.note = $('#bk-note').value = ''; save(); paint(); history.replaceState({}, '', location.pathname);
@@ -193,7 +196,13 @@ async function send() {
 }
 $('#bk-again').onclick = () => { done = false; $('#bk-done').hidden = true; step = 0; paint(); past(); show(0) };
 
-/* ---- requests already sent from this device ---- */
+$('#bk-agree').onchange = () => fault('agree', '');
+$('#bk-keep-go').onclick = () => {
+  if (last) { keep(localStorage, 'ttt-requests', [last, ...sent()].slice(0, 5)); last = null }
+  $('#bk-keep-go').hidden = true; $('#bk-keep span').textContent = 'Saved. This page shows it the next time you open it here, until you remove it.'; $('#bk-keep span').focus();
+};
+
+/* ---- requests kept on this device ---- */
 const sent = () => { const l = read(localStorage, 'ttt-requests', []); return Array.isArray(l) ? l : [] };
 function past() {
   const l = sent().filter(r => r && r.start >= today), el = $('#bk-past'); el.hidden = !l.length;
@@ -204,7 +213,7 @@ $('#bk-forget').onclick = () => { try { localStorage.removeItem('ttt-requests') 
 /* ---- keep it on the phone ---- */
 const app = $('#bk-app'), alone = matchMedia('(display-mode:standalone)').matches || navigator.standalone; let ask = null;
 if (!alone && /iPhone|iPad|iPod/.test(navigator.userAgent)) { app.hidden = false; $('p', app).textContent = 'In Safari, press Share, then Add to Home Screen.' }
-addEventListener('beforeinstallprompt', e => { if (alone) return; e.preventDefault(); ask = e; app.hidden = false; $('p', app).textContent = 'It opens like an app and remembers the requests you sent.'; $('button', app).hidden = false });
+addEventListener('beforeinstallprompt', e => { if (alone) return; e.preventDefault(); ask = e; app.hidden = false; $('p', app).textContent = 'It opens like an app.'; $('button', app).hidden = false });
 $('button', app).onclick = async () => { if (!ask) return; ask.prompt(); const r = await ask.userChoice; ask = null; if (r.outcome === 'accepted') app.hidden = true; else $('button', app).hidden = true };
 
 /* ---- start: /book#mardi-himal opens with that trek chosen ---- */
